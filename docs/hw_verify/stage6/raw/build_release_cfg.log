@@ -1,0 +1,14 @@
+-- The C compiler identification is GNU 14.2.1
+-- The ASM compiler identification is GNU
+-- Found assembler: /usr/bin/arm-none-eabi-gcc
+-- Detecting C compiler ABI info
+-- Detecting C compiler ABI info - done
+-- Check for working C compiler: /usr/bin/arm-none-eabi-gcc - skipped
+-- Detecting C compile features
+-- Detecting C compile features - done
+Build type: Release
+-- BSP IIC backend: SOFT (GPIO bit-bang, PB10/PB11)
+-- Modbus: enable=ON master_test=OFF loopback=OFF baud=115200 stress=10000 unit=1 multi_slave=OFF sched_test=OFF p6_test=OFF iwdg=ON uart=USART2 PA2/PA3 auto-dir
+-- Configuring done (0.2s)
+-- Generating done (0.0s)
+-- Build files have been written to: /home/mythepsy92/program/Cube_MX/Cmake/STM32F103C8T6/Agreement/ModbusLab/build/p6_release

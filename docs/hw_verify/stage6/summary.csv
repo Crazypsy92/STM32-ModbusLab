@@ -1,0 +1,11 @@
+item,status,metrics
+Host,HOST PASS,0 error 0 warning with -Werror + ASan/UBSan
+Build Debug/Release,BUILD PASS,0 error; self code 0 warning
+MB-HL2 FC08,BUS PASS,deltas 5 CRC / 3 bcast / 2 exception / 11 frames; final 25734 = SWD
+MB-E3 safe parameter,BUS PASS,rollback 7146 ms; confirm 10/10 at 9600; persisted across IWDG reset
+MB-HL4 IWDG,BUS PASS,recovery 1994 ms; rst_cause 0x09; 11 timeouts then reconnect
+MB-HL1 steady,BUS PASS,180004 ms; 25715 frames; 142.85 fps; timeouts 0; crc 0; uart 0
+Stage4 regression,BUS PASS,21/21; stress 200 reads; errors 0; torn 0
+Stage5 bus rerun,NOT TESTED,build + host scheduler tests only this round
+Unit-id change on bus,NOT TESTED,state machine covered by host test
+Factory reset via KEY1 boot hold,NOT TESTED,command factory path tested on bus

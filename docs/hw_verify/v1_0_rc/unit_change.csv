@@ -1,0 +1,6 @@
+scenario,from_unit,to_unit,confirm,observed_ms,timeouts,unit_after,cfg_state,result,evidence
+repeat_change_0x06,2,3,no,,,2,TRIAL,PASS,exception code 0x06 (g_mb6_busy_ex_code=6)
+rollback_no_confirm,1,2,no,6805,40,1,IDLE,PASS,recovered as unit 1; rollbacks>=1
+confirm_commit,1,2,yes,,,2,COMMITTED,PASS,10/10 polls as unit 2
+iwdg_persistence,2,2,,1876,11,2,IDLE,PASS,cfg_loaded=1; rst_cause=0x09
+factory_restore,2,1,yes,,,1,COMMITTED,PASS,flash page unit=1 baud=115200

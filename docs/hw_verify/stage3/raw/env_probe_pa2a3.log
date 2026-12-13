@@ -1,0 +1,28 @@
+=== env probe 2026-12-13 12:41:37 CST ===
+Linux mythepsy92 7.0.0-44-generic #44-Ubuntu SMP PREEMPT_DYNAMIC Fri Nov  6 02:38:04 UTC 2026 x86_64 GNU/Linux
+--- lsusb ---
+Bus 001 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 001 Device 002: ID 214b:7250 Huasheng Electronics USB2.0 HUB
+Bus 001 Device 003: ID 0408:1042 Quanta Computer, Inc. HD Camera
+Bus 001 Device 005: ID 0483:3748 STMicroelectronics ST-LINK/V2
+Bus 001 Device 006: ID 258a:0060 SINO WEALTH Gaming KB 
+Bus 001 Device 008: ID 05ac:12a8 Apple, Inc. iPhone 5/5C/5S/6/SE/7/8/X/XR
+Bus 001 Device 009: ID 0483:3748 STMicroelectronics ST-LINK/V2
+Bus 002 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+Bus 002 Device 002: ID 0bda:9210 Realtek Semiconductor Corp. RTL9210 M.2 NVME Adapter
+Bus 003 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 003 Device 002: ID 8087:0029 Intel Corp. AX200 Bluetooth
+Bus 003 Device 003: ID 27c6:5125 Shenzhen Goodix Technology Co.,Ltd. Goodix Fingerprint Device 
+Bus 004 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+--- serial nodes ---
+ls: cannot access '/dev/ttyUSB*': No such file or directory
+ls: cannot access '/dev/ttyACM*': No such file or directory
+ls: cannot access '/dev/serial/by-id/*': No such file or directory
+--- openocd ---
+Open On-Chip Debugger 0.12.0
+Licensed under GNU GPL v2
+For bug reports, read
+--- git ---
+fatal: 不是 Git 仓库（或者直至挂载点 / 的任何父目录）
+停止在文件系统边界（未设置 GIT_DISCOVERY_ACROSS_FILESYSTEM）。
+--- running openocd ---

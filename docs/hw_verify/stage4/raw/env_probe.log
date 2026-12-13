@@ -1,0 +1,11 @@
+Stage 4 environment probe (2026-12-13 Asia/Shanghai)
+host: Linux mythepsy92 7.0.0-44-generic #44-Ubuntu SMP PREEMPT_DYNAMIC Fri Nov  6 02:38:04 UTC 2026 x86_64 GNU/Linux
+gcc: gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0
+arm-none-eabi-gcc: arm-none-eabi-gcc (15:14.2.rel1-1) 14.2.1 20241119
+cmake: cmake version 4.2.3
+ninja: 1.13.2.git.kitware.jobserver-pipe-1
+openocd: Open On-Chip Debugger 0.12.0
+boards: 2 x STM32F103C8T6 + 2 x ST-Link/V2
+  adapter usb location 1-3.2 (slave, STLINK V2J24S4)
+  adapter usb location 1-3.3 (master, STLINK V2J48S7)
+serial adapters: none (/dev/ttyUSB* and /dev/ttyACM* absent)

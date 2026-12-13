@@ -1,0 +1,64 @@
+== 2026-12-13T11:40 recheck ==
+-- lsusb --
+Bus 001 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 001 Device 002: ID 214b:7250 Huasheng Electronics USB2.0 HUB
+Bus 001 Device 003: ID 0408:1042 Quanta Computer, Inc. HD Camera
+Bus 001 Device 005: ID 0483:3748 STMicroelectronics ST-LINK/V2
+Bus 001 Device 006: ID 258a:0060 SINO WEALTH Gaming KB 
+Bus 001 Device 008: ID 05ac:12a8 Apple, Inc. iPhone 5/5C/5S/6/SE/7/8/X/XR
+Bus 001 Device 009: ID 0483:3748 STMicroelectronics ST-LINK/V2
+Bus 002 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+Bus 002 Device 002: ID 0bda:9210 Realtek Semiconductor Corp. RTL9210 M.2 NVME Adapter
+Bus 003 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 003 Device 002: ID 8087:0029 Intel Corp. AX200 Bluetooth
+Bus 003 Device 003: ID 27c6:5125 Shenzhen Goodix Technology Co.,Ltd. Goodix Fingerprint Device 
+Bus 004 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+-- serial nodes --
+ls: cannot access '/dev/ttyUSB*': No such file or directory
+ls: cannot access '/dev/ttyACM*': No such file or directory
+ls: cannot access '/dev/serial/by-id/*': No such file or directory
+-- probe list-ports --
+可用串口：（无 /dev/ttyUSB* /dev/ttyACM* /dev/serial/by-id/*）
+EXIT=2
+-- probe self-test --
+[OK ] 01 03 00 00 00 01 -> 01 03 00 00 00 01 84 0A
+[OK ] 01 03 00 00 00 02 -> 01 03 00 00 00 02 C4 0B
+[OK ] 01 02 00 00 00 04 -> 01 02 00 00 00 04 79 C9
+[OK ] 01 05 00 00 FF 00 -> 01 05 00 00 FF 00 8C 3A
+[OK ] 响应 CRC 校验 01 03 02 00 01 79 84
+[OK ] 篡改响应被拒 01 03 02 00 00 79 84
+SELF TEST PASS
+EXIT=0
+-- probe dry-run FC03 x1 --
+请求: 01 03 00 00 00 01 84 0A   (slave=1 addr=0 count=1)
+DRY-RUN: 未打开串口，未产生任何总线流量 → NOT TESTED
+EXIT=0
+-- probe dry-run FC03 x2 --
+请求: 01 03 00 00 00 02 C4 0B   (slave=1 addr=0 count=2)
+预期响应: 01 03 04 00 01 00 0A 2B F4
+DRY-RUN: 未打开串口，未产生任何总线流量 → NOT TESTED
+EXIT=0
+-- probe /dev/ttyUSB0 (expect BLOCKED) --
+请求: 01 03 00 00 00 01 84 0A   (slave=1 addr=0 count=1)
+BLOCKED: 端口不存在 /dev/ttyUSB0
+EXIT=2
+
+-- host 侧下一轮向量（仅 CRC 计算，未上总线）--
+FC03 HR0 x1                  01 03 00 00 00 01 84 0A
+FC03 HR0 x2                  01 03 00 00 00 02 C4 0B
+FC05 coil0 ON                01 05 00 00 FF 00 8C 3A
+FC05 coil0 OFF               01 05 00 00 00 00 CD CA
+FC01 coil0 x1                01 01 00 00 00 01 FD CA
+FC02 DI0..3                  01 02 00 00 00 04 79 C9
+FC03 addr8 -> exc02          01 03 00 08 00 01 05 C8
+FC03 count0 -> exc03         01 03 00 00 00 00 45 CA
+FC05 val0x1234 -> exc03      01 05 00 00 12 34 C0 BD
+wrong slave 2 (no reply)     02 03 00 00 00 01 84 39
+bad CRC (no reply)           01 03 00 00 00 01 84 0B
+-- 预期响应 --
+FC01 resp coil0=1            01 01 01 01 90 48
+FC02 resp 示例 0x05            01 02 01 05 61 8B
+exc 02                       01 83 02 C0 F1
+exc 03                       01 83 03 01 31
+exc 86 03                    01 86 03 02 61
+exc 85 03                    01 85 03 02 91

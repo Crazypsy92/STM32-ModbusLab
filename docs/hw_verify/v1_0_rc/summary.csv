@@ -1,0 +1,11 @@
+item,status,metrics,evidence
+Host,HOST PASS,0 error / 0 warning with -Werror + ASan/UBSan; regmap check PASS,raw/host_build_run.log
+Build,BUILD PASS,Debug/Release/P6 slave/P6 master/Stage5 slave/Stage5 master; 0 error; self code 0 warning,raw/build_*.log
+Stage6 FC08,BUS PASS,echo 1; standard sub-functions 1; mismatch 0; final snapshot 26936 = slave SWD 26936,raw/swd_master_p6.log; raw/swd_slave_stats_p6.log
+Stage6 baud safe-config,BUS PASS,rollback 7146 ms; confirm 10/10 at 9600; IWDG 1994 ms; restore/factory 1,raw/swd_master_p6.log
+Stage6 0x06 busy gate,BUS PASS,repeat unit change during TRIAL -> exception 06 (code=6); COMMIT still accepted,raw/swd_master_p6.log
+Stage6 unit id change,BUS PASS,no-confirm rollback 6805 ms / 40 timeouts; confirm 10/10 as unit 2; reset 1876 ms; cfg_loaded=1; factory -> unit 1,raw/swd_master_p6.log; unit_change.csv
+Stage6 19200 8E1,BUS PASS,BRR=0x753 ARR=0x7D5 T1.5=860 us T3.5=2006 us; 1200 frames; 0 fail/timeout/CRC/UART/t1.5,raw/swd_master_p6.log; baud_19200.csv
+Stage6 steady 115200,BUS PASS,180004 ms; 25715 frames; 142.85 fps; 0 timeout/CRC/UART; RTT 4686/4800/4800/4718 us,raw/swd_master_p6.log
+Stage5 dual-board regression,BUS PASS,backoff throughput 990 permille (>=850); recover 3056 ms; writes 20/20 bypass; 0x01 fail=0; queue=0; broadcast 4/4,raw/swd_master_s5.log; raw/swd_slave_s5.log; stage5_regress.csv
+Restore,PASS,both boards byte-identical to pre-test 128 KiB backup,raw/restore_1-3.2.log; raw/restore_1-3.3.log

@@ -1,0 +1,4 @@
+run,board,role,requests,responses,errors,frames_rx,crc_errors,frame_errors,ignored_frames,broadcast_writes,exception_replies,uart_errors,rx_overflows,slave_tx_drops
+run_a,1-3.2,slave,18,17,5,20,1,0,1,1,4,0,0,0
+run_b,1-3.2,slave,18,17,5,20,1,0,1,1,4,0,0,0
+loopback,1-3.3,loop-slave,19,18,6,21,1,0,1,1,5,0,0,0

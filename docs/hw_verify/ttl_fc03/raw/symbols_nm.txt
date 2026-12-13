@@ -1,0 +1,27 @@
+== Debug 2026-12-13T11:25:48+08:00 ==
+20000790 00000001 b active
+20000791 00000001 b invalid
+2000078e 00000002 b ready_len
+2000078c 00000002 b rx_len
+20000798 00000004 b errors
+20000020 00000004 B g_sys_tick
+20000794 00000004 b last_cycle
+2000079c 00000030 b dev
+08003d7c 00000034 T Mb_Init
+08003d16 00000066 T Mb_Crc16
+2000068c 00000100 b ready
+2000058c 00000100 b rx
+200007cc 00000100 b rx
+200008cc 00000100 b tx
+08003f36 00000514 T Mb_Process
+
+== Release ==
+20000020 00000004 B g_sys_tick
+08001ee4 00000020 T Mb_Init
+08001eb4 0000002e T Mb_Crc16
+08001f04 000002dc T Mb_Process
+
+== size ==
+   text	   data	    bss	    dec	    hex	filename
+  22264	      4	   4060	  26328	   66d8	build/Debug/STM32-ModbusLab.elf
+  12244	      4	   4052	  16300	   3fac	build/Release/STM32-ModbusLab.elf

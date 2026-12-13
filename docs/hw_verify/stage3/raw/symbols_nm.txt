@@ -1,0 +1,74 @@
+== 2026-12-13T12:10:57+08:00 nm / size ==
+-- Debug --
+20000728 00000050 B g_mb_stats
+08005df0 00000108 T MbPort_SendAsync
+08004f58 00000680 T Mb_Process
+20000728 B g_mb_stats
+08004f58 T Mb_Process
+   text	   data	    bss	    dec	    hex	filename
+  27772	     84	   4740	  32596	   7f54	build/Debug/STM32-ModbusLab.elf
+-- Release --
+20000720 00000050 B g_mb_stats
+080035c0 00000098 T MbPort_SendAsync
+08002db4 000003b4 T Mb_Process
+20000720 B g_mb_stats
+08002db4 T Mb_Process
+   text	   data	    bss	    dec	    hex	filename
+  16948	     84	   4732	  21764	   5504	build/Release/STM32-ModbusLab.elf
+-- master_debug --
+20000ab4 00000004 B g_mbtest_done
+20000aa4 00000004 B g_mbtest_fail
+20000ab0 00000004 B g_mbtest_fail_mask
+20000aac 00000004 B g_mbtest_last_result
+20000aa0 00000004 B g_mbtest_pass
+20000aa8 00000004 B g_mbtest_skip
+20000a9c 00000004 B g_mbtest_step
+20000728 00000050 B g_mb_stats
+08005ae4 00000108 T MbPort_SendAsync
+08005110 0000012c T MbMaster_Poll
+08006508 00000138 T MbTest_Poll
+20000728 B g_mb_stats
+20000ab4 B g_mbtest_done
+20000aa4 B g_mbtest_fail
+20000ab0 B g_mbtest_fail_mask
+20000aac B g_mbtest_last_result
+20000aa0 B g_mbtest_pass
+20000aa8 B g_mbtest_skip
+20000a9c B g_mbtest_step
+08005110 T MbMaster_Poll
+08006508 T MbTest_Poll
+   text	   data	    bss	    dec	    hex	filename
+  28996	     84	   4756	  33836	   842c	build/master_debug/STM32-ModbusLab.elf
+-- loopback_debug --
+20000ab0 00000004 B g_mbtest_done
+20000aa0 00000004 B g_mbtest_fail
+20000aac 00000004 B g_mbtest_fail_mask
+20000aa8 00000004 B g_mbtest_last_result
+20000a9c 00000004 B g_mbtest_pass
+20000aa4 00000004 B g_mbtest_skip
+20000a98 00000004 B g_mbtest_step
+20000728 00000050 B g_mb_stats
+08005a24 0000012c T MbMaster_Poll
+0800689c 00000138 T MbTest_Poll
+08004ae0 00000680 T Mb_Process
+20000728 B g_mb_stats
+20000ab0 B g_mbtest_done
+20000aa0 B g_mbtest_fail
+20000aac B g_mbtest_fail_mask
+20000aa8 B g_mbtest_last_result
+20000a9c B g_mbtest_pass
+20000aa4 B g_mbtest_skip
+20000a98 B g_mbtest_step
+08005a24 T MbMaster_Poll
+08004ae0 T Mb_Process
+0800689c T MbTest_Poll
+   text	   data	    bss	    dec	    hex	filename
+  29912	     84	   5308	  35304	   89e8	build/loopback_debug/STM32-ModbusLab.elf
+-- slave_rs485_debug --
+20000728 00000050 B g_mb_stats
+08005e74 00000108 T MbPort_SendAsync
+08004f58 00000680 T Mb_Process
+20000728 B g_mb_stats
+08004f58 T Mb_Process
+   text	   data	    bss	    dec	    hex	filename
+  27904	     84	   4740	  32728	   7fd8	build/slave_rs485_debug/STM32-ModbusLab.elf

@@ -1,0 +1,2 @@
+duration_ms,frames,fps_x100,timeouts,crc_errors,uart_errors,t15_violations,rtt_samples,min_us,p50_us,p99_us,max_us,overflow
+180004,25715,14285,0,0,0,0,25715,4686,4800,4800,4719,0

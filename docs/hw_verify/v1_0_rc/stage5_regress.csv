@@ -1,0 +1,23 @@
+metric,value,target,result,note
+base_ok01_10s,101,,reference,all four nodes online
+noback_ok01_10s,41,,reference,node 3 offline + backoff disabled
+back_ok01_10s,100,,reference,node 3 offline + backoff enabled
+noback_ratio_permille,405,,reference,41/101
+back_ratio_permille,990,>=850,PASS,100/101 = 99.0%
+recover_ms,3056,<=4000,PASS,node 3 first probe success
+write_posts,21,,,high-priority write requests
+write_ok,20,,,21st completed after phase snapshot
+write_bypass,20,20/20,PASS,started while a poll was already due
+write_lat_max_ms,56,,,max observed in the write window
+write_lat_avg_ms,24,,,480 ms / 20
+crc_rejects,5,,,bad-CRC window
+unit_rejects,6,,,wrong-unit window
+busy_node1_ok,45,,,node 2 busy window
+node1_fail,0,0,PASS,no 0x01 pollution
+node2_fail,0,0,PASS,delayed node never misclassified offline
+queue_left,0,0,PASS,no write queue leak
+broadcast_frames,1,,,one 0x00 FC06 broadcast
+broadcast_nodes_hr1_42,4,4,PASS,all four logical nodes executed
+slave_frames_rx,2239,,,master port_tx 2236 + 3 broadcast expansion
+slave_requests,2187,,,responses 2183 + 4 broadcast writes
+slave_ignored_frames,52,,,node 3 offline

@@ -1,0 +1,17 @@
+address,zone,name,access,range_or_note
+0x0000,param,ENABLE,RW,0..2
+0x0001,param,PERIOD_MS,RW,1..1000
+0x0002,param,THRESHOLD,RW,0..1000
+0x0003,param,HEARTBEAT_MS,RW,1..1000
+0x0004,param,SCRATCH_HI,RW,uint16 any (32-bit codec scratch)
+0x0005,param,SCRATCH_LO,RW,uint16 any (32-bit codec scratch)
+0x0006,status,COUNTER_HI,RO,TIM4 50 kHz 32-bit counter high word
+0x0007,status,COUNTER_LO,RO,TIM4 50 kHz 32-bit counter low word
+0x0008,hole,HOLE0,NA,undefined -> exception 02
+0x0009,hole,HOLE1,NA,undefined -> exception 02
+0x000A,hole,HOLE2,NA,undefined -> exception 02
+0x000B,hole,HOLE3,NA,undefined -> exception 02
+0x000C,status,STATUS_FW,RO,0x0400 (Stage 4.0)
+0x000D,status,STATUS_LAST_EX,RO,last exception code
+0x000E,status,STATUS_WRITES,RO,successful write count
+0x000F,command,CMD,WO,0x00F4 set fault / 0x0000 clear fault; reads 0

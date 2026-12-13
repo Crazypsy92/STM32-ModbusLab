@@ -1,0 +1,2 @@
+run,date,board_usb,target,step,pass,fail,skip,last_result,fail_mask,done,requests,responses,errors,frames_rx,crc_errors,frame_errors,ignored,broadcast_writes,exception_replies,master_requests,master_ok,master_broadcasts,master_exceptions,master_timeouts,master_crc_errors,master_bad_frames,master_tx_errors
+loopback,2026-12-13T12:10+08:00,1-3.3,STM32F103C8T6,21,21,0,0,6,0,1,19,18,6,21,1,0,1,1,5,21,13,1,5,2,0,0,0

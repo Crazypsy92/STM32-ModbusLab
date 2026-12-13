@@ -1,0 +1,3 @@
+board,usb,role,firmware,BRR,CR1,CR3,GPIOA_CRH,GPIOA_ODR_idle,TIM3_PSC,TIM3_ARR,PA10_idle,PA10_pulldown,PA10_pullup,PA10_verdict,injected_byte,inject_DE,slave_rx_SR,slave_rx_DR,verdict
+1-3.3,1-3.3,master,build/master_debug,0x0271,0x352C,0x0001,0x888444B3,0x0000A000,0x47,0x735,1,1,1,external_high_pullup_or_drive,0x55,forced_high,0x00C0,0x0000,BUS BLOCKED
+1-3.2,1-3.2,slave,build/slave_rs485_debug,0x0271,0x352C,0x0001,0x888444B3,0x0000A000,0x47,0x735,1,0,1,floating_no_external_drive,0x55,from_master,0x00C0,0x0000,BUS BLOCKED

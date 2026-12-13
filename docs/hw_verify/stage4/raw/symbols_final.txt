@@ -1,0 +1,50 @@
+=== Debug ===
+  29156	     84	   4804	  34044	   84fc	build/Debug/STM32-ModbusLab.elf
+20000798 00000004 B g_mb_counter
+2000079c 00000004 B g_mb_counter_updates
+20000728 00000070 B g_mb_stats
+08005a3c 00000038 T MbCounter_Snapshot
+080050d0 00000808 T Mb_Process
+=== Release ===
+  17452	     84	   4796	  22332	   573c	build/Release/STM32-ModbusLab.elf
+20000794 00000004 B g_mb_counter
+20000790 00000004 B g_mb_counter_updates
+20000720 00000070 B g_mb_stats
+080032b8 00000014 T MbCounter_Snapshot
+08002dd0 00000488 T Mb_Process
+=== stage4_slave_115200_noui ===
+  24940	      4	   4468	  29412	   72e4	build/stage4_slave_115200_noui/STM32-ModbusLab.elf
+200005fc 00000004 B g_mb_counter
+20000600 00000004 B g_mb_counter_updates
+2000058c 00000070 B g_mb_stats
+08004bac 00000038 T MbCounter_Snapshot
+08004240 00000808 T Mb_Process
+=== stage4_slave_9600_noui ===
+  24940	      4	   4468	  29412	   72e4	build/stage4_slave_9600_noui/STM32-ModbusLab.elf
+200005fc 00000004 B g_mb_counter
+20000600 00000004 B g_mb_counter_updates
+2000058c 00000070 B g_mb_stats
+08004bac 00000038 T MbCounter_Snapshot
+08004240 00000808 T Mb_Process
+=== stage4_master_115200 ===
+  31428	     84	   4836	  36348	   8dfc	build/stage4_master_115200/STM32-ModbusLab.elf
+20000798 00000004 B g_mb_counter
+2000079c 00000004 B g_mb_counter_updates
+20000728 00000070 B g_mb_stats
+20000ac4 00000004 B g_mbtest_step
+08004950 0000005a T Mb_CodecPutU32Regs
+=== stage4_master_9600 ===
+  31424	     84	   4836	  36344	   8df8	build/stage4_master_9600/STM32-ModbusLab.elf
+20000798 00000004 B g_mb_counter
+2000079c 00000004 B g_mb_counter_updates
+20000728 00000070 B g_mb_stats
+20000ac4 00000004 B g_mbtest_step
+08004950 0000005a T Mb_CodecPutU32Regs
+=== stage4_loopback ===
+  32048	     84	   5404	  37536	   92a0	build/stage4_loopback/STM32-ModbusLab.elf
+20000798 00000004 B g_mb_counter
+2000079c 00000004 B g_mb_counter_updates
+20000728 00000070 B g_mb_stats
+20000ac0 00000004 B g_mbtest_step
+08005508 0000005a T Mb_CodecPutU32Regs
+08004c0c 00000808 T Mb_Process

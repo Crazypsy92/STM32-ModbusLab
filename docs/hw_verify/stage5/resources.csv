@@ -1,0 +1,7 @@
+profile,config,flash_bytes,flash_pct,ram_bytes,ram_pct,g_mb_stats_addr,g_mb_stats_size,note
+Debug default slave,"single-node, UI on",29292,44.7,4960,24.22,0x20000728,0xB0 (176),cmake --build build/Debug
+Release default slave,"single-node, UI on",17564,26.8,4952,24.18,0x20000720,0xB0 (176),build/stage5_release
+Stage5 slave,"4 logical nodes, UI off",27708,42.28,5144,25.12,0x2000058c,0xB0 (176),build/stage5_slave
+Stage5 master,scheduler experiment,27708,42.28,5264,25.7,0x2000058c,0xB0 (176),build/stage5_master
+Stage4 regression slave,"single-node, UI off",24992,38.13,4544,22.19,0x2000058c,0xB0 (176),build/stage5_regress_slave
+Stage4 regression master,21-step + 200 stress reads,31504,48.07,4984,24.34,0x20000728,0xB0 (176),build/stage5_regress_master

@@ -1,0 +1,7 @@
+profile,config,flash_bytes,flash_pct,ram_bytes,ram_pct,g_mb_stats_addr,g_mb_stats_size,note
+Debug V1.0-RC default slave,"single node, UI on, IWDG on",34860,53.19,5544,27.07,0x20000728,264,build/v10_debug
+Release V1.0-RC default slave,"single node, UI on, IWDG on",20460,31.22,5536,27.03,0x20000720,264,build/v10_release
+Debug Stage6 slave,"single node, UI off, IWDG on",30580,46.66,5128,25.04,0x2000058C,264,build/v10_p6_slave
+Debug Stage6 master,"P6 V1.0-RC script, IWDG on",34128,52.08,5776,28.20,0x2000058C,264,build/v10_p6_master
+Stage5 4-node slave,"multi slave, UI off, IWDG on",30160,46.02,5808,28.36,0x2000058C,264,build/v10_s5_slave
+Stage5 scheduler master,"scheduler experiment, IWDG on",29992,45.76,5728,27.97,0x2000058C,264,build/v10_s5_master

@@ -1,0 +1,57 @@
+P6 g_mb6_done                got=0x00000001 (1) want=1 PASS
+P6 g_mb6_busy_ex_ok          got=0x00000001 (1) want=1 PASS
+P6 g_mb6_busy_ex_code        got=0x00000006 (6) want=6 PASS
+P6 g_mb6_unit_rollback_ok    got=0x00000001 (1) want=1 PASS
+P6 g_mb6_unit_rollback_ms    got=0x00001A95 (6805) want=6805 PASS
+P6 g_mb6_unit_rollback_timeouts got=0x00000028 (40) want=40 PASS
+P6 g_mb6_unit_confirm_ok     got=0x00000001 (1) want=1 PASS
+P6 g_mb6_unit_confirm_polls  got=0x0000000A (10) want=10 PASS
+P6 g_mb6_unit_reset_ok       got=0x00000001 (1) want=1 PASS
+P6 g_mb6_unit_reset_ms       got=0x00000754 (1876) want=1876 PASS
+P6 g_mb6_unit_after_reset    got=0x00000002 (2) want=2 PASS
+P6 g_mb6_unit_rst_cause      got=0x00000009 (9) want=9 PASS
+P6 g_mb6_unit_factory_ok     got=0x00000001 (1) want=1 PASS
+P6 g_mb6_p19200_frames       got=0x000004B0 (1200) want=1200 PASS
+P6 g_mb6_p19200_fail         got=0x00000000 (0) want=0 PASS
+P6 g_mb6_p19200_timeouts     got=0x00000000 (0) want=0 PASS
+P6 g_mb6_p19200_crc          got=0x00000000 (0) want=0 PASS
+P6 g_mb6_p19200_uart_errors  got=0x00000000 (0) want=0 PASS
+P6 g_mb6_p19200_t15_violations got=0x00000000 (0) want=0 PASS
+P6 g_mb6_p19200_brr          got=0x00000753 (1875) want=1875 PASS
+P6 g_mb6_p19200_arr          got=0x000007D5 (2005) want=2005 PASS
+P6 g_mb6_p19200_t15_us       got=0x0000035C (860) want=860 PASS
+P6 g_mb6_p19200_t35_us       got=0x000007D6 (2006) want=2006 PASS
+P6 g_mb6_p19200_ok           got=0x00000001 (1) want=1 PASS
+P6 g_mb6_p19200_restore_ok   got=0x00000001 (1) want=1 PASS
+P6 g_mb6_steady_ms           got=0x0002BF24 (180004) want=180004 PASS
+P6 g_mb6_steady_frames       got=0x00006473 (25715) want=25715 PASS
+P6 g_mb6_steady_timeouts     got=0x00000000 (0) want=0 PASS
+P6 g_mb6_steady_crc          got=0x00000000 (0) want=0 PASS
+P6 g_mb6_fc08_mismatch       got=0x00000000 (0) want=0 PASS
+P6 g_mb6_e3_rollback_ms      got=0x00001BEA (7146) want=7146 PASS
+P6 g_mb6_iwdg_reset_ms       got=0x000007CA (1994) want=1994 PASS
+P6 final snapshot frames     got=0x00006938 (26936) want=26936 PASS
+P6 final snapshot requests   got=0x00006938 (26936) want=26936 PASS
+slave cfg_loaded             got=0x00000001 (1) want=1 PASS
+slave rst_iwdg               got=0x00000001 (1) want=1 PASS
+slave frames_rx              got=0x00006938 (26936) want=26936 PASS
+slave requests               got=0x00006938 (26936) want=26936 PASS
+S5 g_mb5_done                got=0x00000001 (1) want=1 PASS
+S5 g_mb5_back_ratio_permille got=0x000003DE (990) want=990 PASS
+S5 g_mb5_recover_ms          got=0x00000BF0 (3056) want=3056 PASS
+S5 g_mb5_write_bypass        got=0x00000014 (20) want=20 PASS
+S5 g_mb5_write_lat_max_ms    got=0x00000038 (56) want=56 PASS
+S5 g_mb5_crc_rejects         got=0x00000005 (5) want=5 PASS
+S5 g_mb5_queue_left          got=0x00000000 (0) want=0 PASS
+S5 node1_fail                got=0x00000000 (0) want=0 PASS
+S5 node2_fail                got=0x00000000 (0) want=0 PASS
+S5 broadcast node1 HR1       got=0x0000002A (42) want=42 PASS
+S5 broadcast node2 HR1       got=0x0000002A (42) want=42 PASS
+S5 broadcast node3 HR1       got=0x0000002A (42) want=42 PASS
+S5 broadcast node4 HR1       got=0x0000002A (42) want=42 PASS
+CSV unit_change.csv          rows=6 widths=[10] PASS
+CSV baud_19200.csv           rows=4 widths=[14] PASS
+CSV stage5_regress.csv       rows=23 widths=[5] PASS
+CSV resources.csv            rows=7 widths=[9] PASS
+CSV summary.csv              rows=11 widths=[4] PASS
+AUDIT PASS

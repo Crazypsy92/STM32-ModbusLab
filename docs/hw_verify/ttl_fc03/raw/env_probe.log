@@ -1,0 +1,27 @@
+== 采集时间: 2026-12-13T11:25:37+08:00 ==
+-- lsusb --
+Bus 001 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 001 Device 002: ID 214b:7250 Huasheng Electronics USB2.0 HUB
+Bus 001 Device 003: ID 0408:1042 Quanta Computer, Inc. HD Camera
+Bus 001 Device 005: ID 0483:3748 STMicroelectronics ST-LINK/V2
+Bus 001 Device 006: ID 258a:0060 SINO WEALTH Gaming KB 
+Bus 001 Device 008: ID 05ac:12a8 Apple, Inc. iPhone 5/5C/5S/6/SE/7/8/X/XR
+Bus 001 Device 009: ID 0483:3748 STMicroelectronics ST-LINK/V2
+Bus 002 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+Bus 002 Device 002: ID 0bda:9210 Realtek Semiconductor Corp. RTL9210 M.2 NVME Adapter
+Bus 003 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 003 Device 002: ID 8087:0029 Intel Corp. AX200 Bluetooth
+Bus 003 Device 003: ID 27c6:5125 Shenzhen Goodix Technology Co.,Ltd. Goodix Fingerprint Device 
+Bus 004 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+-- 串口 --
+ls: cannot access '/dev/ttyUSB*': No such file or directory
+ls: cannot access '/dev/ttyACM*': No such file or directory
+ls: cannot access '/dev/serial/by-id': No such file or directory
+-- python 串口库 --
+ModuleNotFoundError: No module named 'serial'
+ModuleNotFoundError: No module named 'pymodbus'
+-- 工具版本 --
+Open On-Chip Debugger 0.12.0
+Python 3.13.5
+arm-none-eabi-gcc (15:14.2.rel1-1) 14.2.1 20241119
+cmake version 4.2.3

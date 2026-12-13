@@ -1,0 +1,10 @@
+phase,duration_s,unit1_ok,unit2_ok,unit3_ok,unit4_ok,unit1_fail,note
+full_online_baseline,10,101,101,101,101,0,node2 delay 60 ms
+node3_offline_no_backoff,10,41,41,0,41,0,backoff off; 52 unit3 timeouts
+node3_offline_backoff,10,99,99,0,99,0,probe ladder 0.5/1/2/4 s
+recover,6,,,,,0,first unit3 reply after 3104 ms
+write_priority,5,,,,,0,"21 posts / 20 observed bypass, max 64 ms"
+bad_crc_injection,4,46,,,,0,6 CRC rejects
+wrong_unit_injection,4,45,,,,0,6 unit rejects
+busy_injection,4,45,,,,0,11 exception 0x06
+final_cleanup+broadcast,2,,,,,0,broadcast HR1=42 on all 4 nodes

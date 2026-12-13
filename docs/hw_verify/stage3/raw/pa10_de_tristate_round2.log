@@ -1,0 +1,19 @@
+==== master 1-3.3: DE high -> RO tri-state test 2026-12-13T12:26:14+08:00 ====
+Open On-Chip Debugger 0.12.0
+	http://openocd.org/doc/doxygen/bugs.html
+adapter usb location: 1-3.3
+[stm32f1x.cpu] halted due to debug-request, current mode: Thread 
+xPSR: 0x21000000 pc: 0x08001ea2 msp: 0x20004e70
+--before: ODR IDR--
+0x4001080c: 0000a000 
+0x40010808: 0000de7c 
+--DE high, ODR--
+0x4001080c: 0000a100 
+--DE high, PA10 pull-down IDR--
+0x40010808: 0000de5c 
+--DE high, PA10 pull-up IDR--
+0x40010808: 0000de4c 
+--restored--
+0x4001080c: 0000a000 
+0x40010808: 0000de4c 
+shutdown command invoked

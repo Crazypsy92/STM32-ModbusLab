@@ -1,0 +1,4 @@
+baud,brr,arr,t15_us,t35_us,frames,fail,timeouts,crc,uart_errors,t15_violations,restore_ok,result,note
+19200,0x753,0x7D5,860,2006,1200,0,0,0,0,0,1,PASS,this round: commit + 1200 mixed FC03/FC06 frames + restore 115200
+9600,0xEA6,0xFAA,1719,4011,,,,,,,,BUS PASS,this round: safe-config rollback/confirm/IWDG path
+115200,0x139,0x735,846,1846,25715,0,0,0,0,0,-,BUS PASS,this round: 180004 ms steady run

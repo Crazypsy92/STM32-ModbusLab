@@ -1,0 +1,4 @@
+window,duration_s,unit1_ok,unit2_ok,unit3_ok,unit4_ok,unit1_retention_permille,note
+full_online_baseline,10,101,101,101,101,1000,4 nodes online; node2 delay 60 ms
+node3_offline_no_backoff,10,41,41,0,41,405,backoff disabled; node3 polled every round and times out
+node3_offline_backoff,10,99,99,0,99,980,500/1000/2000/4000 ms probe ladder; target >=850

@@ -1,0 +1,13 @@
+=== arm-none-eabi-nm -S g_mb_stats (Debug) ===
+20000728 00000058 B g_mb_stats
+08005a9c 00000014 T MbPort_GetBaud
+080059a4 000000f8 T MbPort_Init
+08005dc8 00000068 T MbPort_Receive
+08005e30 00000114 T MbPort_SendAsync
+08005f44 0000003c T MbPort_TakeErrors
+08005d7c 0000004c T MbPort_TimerIrq
+08005ba4 000001d8 T MbPort_UartIrq
+08004f58 00000680 T Mb_Process
+=== arm-none-eabi-nm -S g_mb_stats (Release) ===
+20000720 00000058 B g_mb_stats
+08002db4 000003b4 T Mb_Process

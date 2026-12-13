@@ -1,0 +1,8 @@
+profile,flash_bytes,flash_pct,ram_bytes,ram_pct,g_mb_stats_addr,g_mb_stats_size
+Debug-default-slave,29240,44.62,4888,23.87,0x20000728,0x70
+Release-default-slave,17536,26.76,4880,23.83,0x20000720,0x70
+stage4_slave_115200_noui,24944,38.06,4472,21.84,0x2000058c,0x70
+stage4_slave_9600_noui,24944,38.06,4472,21.84,0x2000058c,0x70
+stage4_master_115200,31512,48.08,4920,24.02,0x20000728,0x70
+stage4_master_9600,31508,48.07,4920,24.02,0x20000728,0x70
+stage4_loopback,32132,49.03,5488,26.80,0x20000728,0x70

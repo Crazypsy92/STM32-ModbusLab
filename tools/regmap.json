@@ -1,0 +1,484 @@
+{
+  "version": "V1.0-RC",
+  "default_unit": 1,
+  "default_baud": 115200,
+  "fw_version": 1536,
+  "timing_bauds": [
+    9600,
+    19200,
+    38400,
+    115200
+  ],
+  "coils": {
+    "count": 8,
+    "entries": [
+      {
+        "name": "LED",
+        "addr": 0,
+        "access": "RW",
+        "min": 0,
+        "max": 1,
+        "default": 0,
+        "desc": "PC13 板载 LED 输出镜像（低电平点亮）；写 1 点亮，写 0 熄灭"
+      },
+      {
+        "name": "FIXTURE1",
+        "addr": 1,
+        "access": "RW",
+        "min": 0,
+        "max": 1,
+        "default": 0,
+        "desc": "RAM 测试位 1，复位后清零"
+      },
+      {
+        "name": "FIXTURE2",
+        "addr": 2,
+        "access": "RW",
+        "min": 0,
+        "max": 1,
+        "default": 0,
+        "desc": "RAM 测试位 2，复位后清零"
+      },
+      {
+        "name": "FIXTURE3",
+        "addr": 3,
+        "access": "RW",
+        "min": 0,
+        "max": 1,
+        "default": 0,
+        "desc": "RAM 测试位 3，复位后清零"
+      },
+      {
+        "name": "FIXTURE4",
+        "addr": 4,
+        "access": "RW",
+        "min": 0,
+        "max": 1,
+        "default": 0,
+        "desc": "RAM 测试位 4，复位后清零"
+      },
+      {
+        "name": "FIXTURE5",
+        "addr": 5,
+        "access": "RW",
+        "min": 0,
+        "max": 1,
+        "default": 0,
+        "desc": "RAM 测试位 5，复位后清零"
+      },
+      {
+        "name": "FIXTURE6",
+        "addr": 6,
+        "access": "RW",
+        "min": 0,
+        "max": 1,
+        "default": 0,
+        "desc": "RAM 测试位 6，复位后清零"
+      },
+      {
+        "name": "FIXTURE7",
+        "addr": 7,
+        "access": "RW",
+        "min": 0,
+        "max": 1,
+        "default": 0,
+        "desc": "RAM 测试位 7，复位后清零"
+      }
+    ]
+  },
+  "discrete_inputs": {
+    "count": 4,
+    "entries": [
+      {
+        "name": "KEY1",
+        "addr": 0,
+        "access": "RO",
+        "desc": "KEY1 按下=1，松开=0"
+      },
+      {
+        "name": "KEY2",
+        "addr": 1,
+        "access": "RO",
+        "desc": "KEY2 按下=1，松开=0"
+      },
+      {
+        "name": "AT24_ONLINE",
+        "addr": 2,
+        "access": "RO",
+        "desc": "AT24xx EEPROM 在线=1"
+      },
+      {
+        "name": "RESERVED",
+        "addr": 3,
+        "access": "RO",
+        "desc": "保留，固定为 0"
+      }
+    ]
+  },
+  "input_registers": {
+    "count": 8,
+    "entries": [
+      {
+        "name": "ENABLE_MIRROR",
+        "addr": 0,
+        "access": "RO",
+        "desc": "HR0 使能值（0..2）；bit8=过采样计数超过 HR2 阈值"
+      },
+      {
+        "name": "TICK_LO",
+        "addr": 1,
+        "access": "RO",
+        "desc": "系统毫秒计时低 16 位"
+      },
+      {
+        "name": "TICK_HI",
+        "addr": 2,
+        "access": "RO",
+        "desc": "系统毫秒计时高 16 位"
+      },
+      {
+        "name": "REQUESTS_LO",
+        "addr": 3,
+        "access": "RO",
+        "desc": "从站有效请求计数低 16 位"
+      },
+      {
+        "name": "RESPONSES_LO",
+        "addr": 4,
+        "access": "RO",
+        "desc": "从站回复计数低 16 位"
+      },
+      {
+        "name": "ERRORS_LO",
+        "addr": 5,
+        "access": "RO",
+        "desc": "从站错误计数低 16 位"
+      },
+      {
+        "name": "DISCRETE_MIRROR",
+        "addr": 6,
+        "access": "RO",
+        "desc": "离散输入位图镜像"
+      },
+      {
+        "name": "COILS_MIRROR",
+        "addr": 7,
+        "access": "RO",
+        "desc": "线圈位图镜像"
+      }
+    ]
+  },
+  "holding_registers": {
+    "count": 32,
+    "entries": [
+      {
+        "name": "ENABLE",
+        "macro": "MB_HR_ENABLE",
+        "addr": 0,
+        "access": "RW",
+        "min": 0,
+        "max": 2,
+        "default": 1,
+        "desc": "采样使能：0=停用，非 0=启用（允许 0..2）"
+      },
+      {
+        "name": "PERIOD",
+        "macro": "MB_HR_PERIOD",
+        "addr": 1,
+        "access": "RW",
+        "min": 1,
+        "max": 1000,
+        "default": 10,
+        "desc": "采样周期，单位 ms"
+      },
+      {
+        "name": "THRESHOLD",
+        "macro": "MB_HR_THRESHOLD",
+        "addr": 2,
+        "access": "RW",
+        "min": 0,
+        "max": 1000,
+        "default": 500,
+        "desc": "过采样阈值，超过后 IR0 的 bit8 置 1"
+      },
+      {
+        "name": "HEARTBEAT",
+        "macro": "MB_HR_HEARTBEAT",
+        "addr": 3,
+        "access": "RW",
+        "min": 1,
+        "max": 1000,
+        "default": 100,
+        "desc": "心跳周期，单位 ms"
+      },
+      {
+        "name": "SCRATCH_HI",
+        "macro": "MB_HR_SCRATCH_HI",
+        "addr": 4,
+        "access": "RW",
+        "min": 0,
+        "max": 65535,
+        "default": 0,
+        "desc": "32 位 scratch 高字，任意位型"
+      },
+      {
+        "name": "SCRATCH_LO",
+        "macro": "MB_HR_SCRATCH_LO",
+        "addr": 5,
+        "access": "RW",
+        "min": 0,
+        "max": 65535,
+        "default": 0,
+        "desc": "32 位 scratch 低字，任意位型"
+      },
+      {
+        "name": "COUNTER_HI",
+        "macro": "MB_HR_COUNTER_HI",
+        "addr": 6,
+        "access": "RO",
+        "desc": "32 位动态计数器高字；与 HR7 同一请求内原子快照"
+      },
+      {
+        "name": "COUNTER_LO",
+        "macro": "MB_HR_COUNTER_LO",
+        "addr": 7,
+        "access": "RO",
+        "desc": "32 位动态计数器低字；与 HR6 同一请求内原子快照"
+      },
+      {
+        "name": "HOLE0",
+        "addr": 8,
+        "access": "NA",
+        "desc": "保留空洞首地址；任何读写或跨区访问返回异常 02"
+      },
+      {
+        "name": "HOLE1",
+        "addr": 9,
+        "access": "NA",
+        "desc": "保留空洞；访问返回异常 02"
+      },
+      {
+        "name": "HOLE2",
+        "addr": 10,
+        "access": "NA",
+        "desc": "保留空洞；访问返回异常 02"
+      },
+      {
+        "name": "HOLE3",
+        "addr": 11,
+        "access": "NA",
+        "desc": "保留空洞末地址；访问返回异常 02"
+      },
+      {
+        "name": "STATUS_FW",
+        "macro": "MB_HR_STATUS_FW",
+        "addr": 12,
+        "access": "RO",
+        "min": 0,
+        "max": 65535,
+        "default": 1536,
+        "desc": "固件/阶段版本，V1.0-RC = 0x0600"
+      },
+      {
+        "name": "STATUS_LAST_EX",
+        "macro": "MB_HR_STATUS_LAST_EX",
+        "addr": 13,
+        "access": "RO",
+        "min": 0,
+        "max": 4,
+        "default": 0,
+        "desc": "最近一次异常码；0 表示无异常"
+      },
+      {
+        "name": "STATUS_WRITES",
+        "macro": "MB_HR_STATUS_WRITES",
+        "addr": 14,
+        "access": "RO",
+        "min": 0,
+        "max": 65535,
+        "default": 0,
+        "desc": "成功写请求累计数（16 位回绕）"
+      },
+      {
+        "name": "CMD",
+        "macro": "MB_HR_CMD",
+        "addr": 15,
+        "access": "WO",
+        "min": 0,
+        "max": 244,
+        "default": 0,
+        "desc": "测试命令：0x00F4=置故障 04，0x0000=清除故障，0x00DD=注入主循环卡死；读回 0"
+      },
+      {
+        "name": "UNMAPPED0",
+        "addr": 16,
+        "access": "NA",
+        "desc": "未映射区首地址；访问返回异常 02（Stage 4 回归固定行为）"
+      },
+      {
+        "name": "UNMAPPED1",
+        "addr": 17,
+        "access": "NA",
+        "desc": "未映射区；访问返回异常 02"
+      },
+      {
+        "name": "UNMAPPED2",
+        "addr": 18,
+        "access": "NA",
+        "desc": "未映射区；访问返回异常 02"
+      },
+      {
+        "name": "UNMAPPED3",
+        "addr": 19,
+        "access": "NA",
+        "desc": "未映射区；访问返回异常 02"
+      },
+      {
+        "name": "UNMAPPED4",
+        "addr": 20,
+        "access": "NA",
+        "desc": "未映射区；访问返回异常 02"
+      },
+      {
+        "name": "UNMAPPED5",
+        "addr": 21,
+        "access": "NA",
+        "desc": "未映射区；访问返回异常 02"
+      },
+      {
+        "name": "UNMAPPED6",
+        "addr": 22,
+        "access": "NA",
+        "desc": "未映射区；访问返回异常 02"
+      },
+      {
+        "name": "UNMAPPED7",
+        "addr": 23,
+        "access": "NA",
+        "desc": "未映射区末地址；访问返回异常 02"
+      },
+      {
+        "name": "CFG_BAUD",
+        "macro": "MB_HR_CFG_BAUD",
+        "addr": 24,
+        "access": "RW",
+        "min": 12,
+        "max": 1152,
+        "default": 1152,
+        "desc": "目标波特率代码 baud/100；白名单 1200..115200（12..1152）"
+      },
+      {
+        "name": "CFG_UNIT",
+        "macro": "MB_HR_CFG_UNIT",
+        "addr": 25,
+        "access": "RW",
+        "min": 1,
+        "max": 247,
+        "default": 1,
+        "desc": "目标站号 1..247"
+      },
+      {
+        "name": "CFG_COMMIT",
+        "macro": "MB_HR_CFG_COMMIT",
+        "addr": 26,
+        "access": "WO",
+        "min": 42435,
+        "max": 42435,
+        "default": 0,
+        "desc": "试用窗确认魔数 0xA5C3；读回 0"
+      },
+      {
+        "name": "CFG_FACTORY",
+        "macro": "MB_HR_CFG_FACTORY",
+        "addr": 27,
+        "access": "WO",
+        "min": 23294,
+        "max": 23294,
+        "default": 0,
+        "desc": "恢复出厂魔数 0x5AFE（站号 1 / 115200）；读回 0"
+      },
+      {
+        "name": "STATUS_CFG_STATE",
+        "macro": "MB_HR_STATUS_CFG_STATE",
+        "addr": 28,
+        "access": "RO",
+        "min": 0,
+        "max": 2,
+        "default": 0,
+        "desc": "改参状态：0=IDLE，1=TRIAL，2=COMMITTED"
+      },
+      {
+        "name": "STATUS_CFG_ROLLBACKS",
+        "macro": "MB_HR_STATUS_CFG_ROLLBACKS",
+        "addr": 29,
+        "access": "RO",
+        "min": 0,
+        "max": 65535,
+        "default": 0,
+        "desc": "试用窗超时回滚次数"
+      },
+      {
+        "name": "STATUS_CFG_COMMITS",
+        "macro": "MB_HR_STATUS_CFG_COMMITS",
+        "addr": 30,
+        "access": "RO",
+        "min": 0,
+        "max": 65535,
+        "default": 0,
+        "desc": "改参确认次数（本次上电以来）"
+      },
+      {
+        "name": "STATUS_RST_CAUSE",
+        "macro": "MB_HR_STATUS_RST_CAUSE",
+        "addr": 31,
+        "access": "RO",
+        "min": 0,
+        "max": 65535,
+        "default": 0,
+        "desc": "上电锁存的 RCC->CSR 映射：IWDG=0x08、PIN=0x01、POR=0x02、SW=0x04"
+      }
+    ],
+    "range_macros": [
+      {
+        "macro": "MB_HR_PARAM_FIRST",
+        "value": 0,
+        "desc": "读写参数区首地址"
+      },
+      {
+        "macro": "MB_HR_PARAM_LAST",
+        "value": 5,
+        "desc": "读写参数区末地址"
+      },
+      {
+        "macro": "MB_HR_READ_FIRST",
+        "value": 0,
+        "desc": "FC03 可读区首地址"
+      },
+      {
+        "macro": "MB_HR_READ_LAST",
+        "value": 31,
+        "desc": "FC03 可读区末地址"
+      },
+      {
+        "macro": "MB_HR_HOLE_FIRST",
+        "value": 8,
+        "desc": "空洞首地址（与 HOLE0 同一地址）"
+      },
+      {
+        "macro": "MB_HR_HOLE_LAST",
+        "value": 11,
+        "desc": "空洞末地址（与 HOLE3 同一地址）"
+      },
+      {
+        "macro": "MB_HR_UNMAPPED_FIRST",
+        "value": 16,
+        "desc": "未映射区首地址（与 UNMAPPED0 同一地址）"
+      },
+      {
+        "macro": "MB_HR_UNMAPPED_LAST",
+        "value": 23,
+        "desc": "未映射区末地址（与 UNMAPPED7 同一地址）"
+      }
+    ]
+  }
+}

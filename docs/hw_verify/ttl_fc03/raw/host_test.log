@@ -1,0 +1,9 @@
+== 2026-12-13T11:25:47+08:00 ==
+$ cc -std=c11 -Wall -Wextra -Werror -fsanitize=address,undefined -I BSP/Inc BSP/Src/modbus.c tests/host/test_modbus.c -o build/host/test_modbus && ./build/host/test_modbus
+Modbus core vectors PASS
+EXIT=0
+
+== 2026-12-13T11:43 第二轮复跑 ==
+$ cc -std=c11 -Wall -Wextra -Werror -fsanitize=address,undefined -I BSP/Inc BSP/Src/modbus.c tests/host/test_modbus.c -o build/host/test_modbus && ./build/host/test_modbus
+Modbus core vectors PASS
+EXIT=0

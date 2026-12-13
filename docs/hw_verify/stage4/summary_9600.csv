@@ -1,0 +1,3 @@
+role,step,pass,fail,skip,fail_mask,done,stress_reads,stress_errors,torn_reads,counter_crossings,codec_roundtrips,codec_errors,snapshot_reads,counter_reads,requests,responses,frames_rx,errors,uart_errors,master_ok,master_exceptions,master_timeouts,master_bad_frames,master_tx_errors,port_tx_frames,t15_violations
+master,21,21,0,0,0x00000000,1,2000,0,0,47,12,0,0,2000,2051,NA,NA,NA,NA,2042,6,2,0,0,2051,0
+slave,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,0,0,2000,0,2049,2048,2051,7,0,NA,6,NA,0,0,0,0

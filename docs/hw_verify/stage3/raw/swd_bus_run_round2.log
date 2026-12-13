@@ -1,0 +1,80 @@
+Open On-Chip Debugger 0.12.0
+Licensed under GNU GPL v2
+For bug reports, read
+	http://openocd.org/doc/doxygen/bugs.html
+Info : auto-selecting first available session transport "hla_swd". To override use 'transport select <transport>'.
+Info : The selected transport took over low-level target control. The results might differ compared to plain JTAG/SWD
+adapter usb location: 1-3.3
+
+Info : clock speed 1000 kHz
+Info : STLINK V2J48S7 (API v2) VID:PID 0483:3748
+Info : Target voltage: 3.141426
+Info : [stm32f1x.cpu] Cortex-M3 r1p1 processor detected
+Info : [stm32f1x.cpu] target has 6 breakpoints, 4 watchpoints
+Info : starting gdb server for stm32f1x.cpu on 3333
+Info : Listening on port 3333 for gdb connections
+Warn : target was in unknown state when halt was requested
+[stm32f1x.cpu] halted due to debug-request, current mode: Thread 
+xPSR: 0x21000000 pc: 0x08001ea0 msp: 0x20004e70
+--mbtest--
+0x20000a9c: 00000015 00000003 00000011 00000001 00000001 0002ffff 00000001 
+
+--g_mb_stats--
+0x20000728: 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 
+0x20000748: 00000000 00000000 00000000 00000000 00000014 00000000 00000001 00000000 
+0x20000768: 00000013 00000000 00000000 00000000 
+
+--usart1--
+0x40013800: 000000c0 00000000 00000271 0000352c 00000000 
+
+0x40013810: 00000000 00000001 
+
+--gpioa--
+0x40010800: 44444444 888444b3 0000de4c 0000a000 
+
+--tim3--
+0x40000400: 00000000 
+
+0x40000428: 00000047 00000735 
+
+shutdown command invoked
+Open On-Chip Debugger 0.12.0
+Licensed under GNU GPL v2
+For bug reports, read
+	http://openocd.org/doc/doxygen/bugs.html
+Info : auto-selecting first available session transport "hla_swd". To override use 'transport select <transport>'.
+Info : The selected transport took over low-level target control. The results might differ compared to plain JTAG/SWD
+adapter usb location: 1-3.2
+
+Info : clock speed 1000 kHz
+Info : STLINK V2J24S4 (API v2) VID:PID 0483:3748
+Info : Target voltage: 3.127273
+Info : [stm32f1x.cpu] Cortex-M3 r1p1 processor detected
+Info : [stm32f1x.cpu] target has 6 breakpoints, 4 watchpoints
+Info : starting gdb server for stm32f1x.cpu on 3333
+Info : Listening on port 3333 for gdb connections
+Warn : target was in unknown state when halt was requested
+[stm32f1x.cpu] halted due to debug-request, current mode: Thread 
+xPSR: 0x01000000 pc: 0x08002200 msp: 0x20004e84
+--mbtest--
+0x20000a9c: 00010400 01f4000a 00640000 00000000 01010000 000042cd 00000000 
+
+--g_mb_stats--
+0x20000728: 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 
+0x20000748: 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 
+0x20000768: 00000000 00000000 00000000 00000000 
+
+--usart1--
+0x40013800: 000000c0 00000000 00000271 0000352c 00000000 
+
+0x40013810: 00000000 00000001 
+
+--gpioa--
+0x40010800: 44444444 888444b3 0000decc 0000a000 
+
+--tim3--
+0x40000400: 00000000 
+
+0x40000428: 00000047 00000735 
+
+shutdown command invoked

@@ -1,0 +1,55 @@
+Open On-Chip Debugger 0.12.0
+Licensed under GNU GPL v2
+For bug reports, read
+	http://openocd.org/doc/doxygen/bugs.html
+Info : auto-selecting first available session transport "hla_swd". To override use 'transport select <transport>'.
+Info : The selected transport took over low-level target control. The results might differ compared to plain JTAG/SWD
+Info : clock speed 1000 kHz
+Info : STLINK V2J48S7 (API v2) VID:PID 0483:3748
+Info : Target voltage: 3.141426
+Info : [stm32f1x.cpu] Cortex-M3 r1p1 processor detected
+Info : [stm32f1x.cpu] target has 6 breakpoints, 4 watchpoints
+Info : starting gdb server for stm32f1x.cpu on 3333
+Info : Listening on port 3333 for gdb connections
+Warn : target was in unknown state when halt was requested
+[stm32f1x.cpu] halted due to debug-request, current mode: Thread 
+xPSR: 0x61000000 pc: 0x08003172 msp: 0x20004fa8
+tick_ms_1
+0x20000020: 0000aaa0 
+
+usart1_sr_dr_brr_cr1
+0x40013800: 000000c0 00000000 00000271 0000352c 
+
+usart1_cr2_cr3
+0x40013810: 00000000 00000001 
+
+tim3_cr1_dier_sr_cnt_psc_arr
+0x40000400: 00000000 
+
+0x4000040c: 00000001 
+
+0x40000410: 00000000 
+
+0x40000424: 00000000 
+
+0x40000428: 00000047 00000735 
+
+gpioa_crl_crh
+0x40010800: 44444444 888444b4 
+
+dev_coils_discrete
+0x2000079c: 0000 
+
+dev_holding0_7
+0x2000079e: 000a0001 000001f4 00000064 00000000 
+
+dev_input0_7
+0x200007ae: aaa00101 00000000 00000000 00000000 
+
+dev_requests_responses_errors
+0x200007be: 00000000 00000000 00000000 
+
+rx_len_ready_len
+0x2000078c: 0000 0000 
+
+shutdown command invoked

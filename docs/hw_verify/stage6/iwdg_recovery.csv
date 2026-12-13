@@ -1,0 +1,2 @@
+hang_cmd,iwdg_nominal_ms,reset_window_ms,recovery_ms,timeouts,rst_cause,baud_after,result
+0x00DD,1400,10000,1994,11,0x09,9600,pass

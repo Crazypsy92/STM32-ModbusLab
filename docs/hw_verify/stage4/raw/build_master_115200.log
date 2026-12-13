@@ -1,0 +1,8 @@
+[1/5] Building C object CMakeFiles/STM32-ModbusLab.dir/BSP/Src/modbus_device.c.obj
+[2/5] Building C object CMakeFiles/STM32-ModbusLab.dir/Core/Src/stm32f1xx_it.c.obj
+[3/5] Building C object CMakeFiles/STM32-ModbusLab.dir/BSP/Src/modbus_port.c.obj
+[4/5] Building C object CMakeFiles/STM32-ModbusLab.dir/BSP/Src/modbus_test.c.obj
+[5/5] Linking C executable STM32-ModbusLab.elf
+Memory region         Used Size  Region Size  %age Used
+             RAM:        4920 B        20 KB     24.02%
+           FLASH:       31512 B        64 KB     48.08%

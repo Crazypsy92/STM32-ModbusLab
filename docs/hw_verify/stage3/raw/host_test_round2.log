@@ -1,0 +1,5 @@
+== 2026-12-13T12:24:21+08:00 host strict test (round2) ==
+$ cc -std=c11 -Wall -Wextra -Werror -fsanitize=address,undefined -I BSP/Inc BSP/Src/modbus.c BSP/Src/modbus_master.c tests/host/test_modbus.c -o build/host/test_modbus
+compile EXIT=0
+Modbus RTU host tests PASS
+run EXIT=0

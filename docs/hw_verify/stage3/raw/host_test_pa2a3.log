@@ -1,0 +1,4 @@
+=== Host protocol test (USART2 PA2/PA3 tree) 2026-12-13 12:46:25 CST ===
+compile OK
+Modbus RTU host tests PASS
+exit=0

@@ -1,0 +1,6 @@
+phase,baud_before,baud_after,trial_ms,observed_ms,timeouts,result
+rollback_no_confirm,115200,115200,7000,7146,42,restored
+confirm_commit,115200,9600,7000,,0,committed
+persistence_after_iwdg,9600,9600,,,11,cfg_loaded_9600
+restore_confirm,9600,115200,7000,,0,committed
+factory_commit,115200,115200,7000,,0,committed_defaults

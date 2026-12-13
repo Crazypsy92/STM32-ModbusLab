@@ -24,6 +24,14 @@
 /* USER CODE BEGIN Includes */
 #include "bsp_includes.h"
 #include "modbus_device.h"
+#include "modbus_test.h"
+#include "modbus_wdg.h"
+#if BSP_MB_SCHED_TEST
+#include "modbus_stage5.h"
+#endif
+#if BSP_MB_P6_TEST
+#include "modbus_stage6.h"
+#endif
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -75,6 +83,11 @@ int main(void)
   LL_APB2_GRP1_EnableClock(LL_APB2_GRP1_PERIPH_AFIO);
   LL_APB1_GRP1_EnableClock(LL_APB1_GRP1_PERIPH_PWR);
 
+#if BSP_MODBUS_ENABLE
+  /* Snapshot the reset cause and clear RMVF before anything else runs. */
+  MbWdg_LatchResetCause();
+#endif
+
   /* System interrupt init*/
   NVIC_SetPriorityGrouping(NVIC_PRIORITYGROUP_4);
 
@@ -119,12 +132,30 @@ int main(void)
 
   /* 5. 测试模块：上电自测（OLED + EEPROM 读写）后进入交互测试主界面 */
 #if BSP_MODBUS_ENABLE
+#if BSP_MODBUS_MASTER_TEST
+#if BSP_MB_P6_TEST
+  Mb6_Init();
+#elif BSP_MB_SCHED_TEST
+  Mb5_Init();
+#else
+  OLED_ShowString(&g_oled, 0, 0, "MODBUS MASTER", OLED_8X16);
+  OLED_Update(&g_oled);
+  MbTest_Init();
+#endif
+#else
   OLED_ShowString(&g_oled, 0, 0, "MODBUS RTU", OLED_8X16);
   OLED_ShowString(&g_oled, 0, 16, "115200 8E1", OLED_8X16);
   OLED_Update(&g_oled);
   MbApp_Init();
+#endif
 #else
   AppTest_Init();
+#endif
+
+#if BSP_MODBUS_ENABLE && BSP_MB_IWDG_ENABLE
+  /* 1.4 s nominal. DBGMCU freezes the IWDG while SWD halts the core. */
+  (void)MbWdg_Start(1400u);
+  MbWdg_PublishResetStats();
 #endif
 
   /* USER CODE END 2 */
@@ -137,7 +168,20 @@ int main(void)
 
     /* USER CODE BEGIN 3 */
 #if BSP_MODBUS_ENABLE
+#if BSP_MODBUS_MASTER_TEST
+#if BSP_MB_P6_TEST
+    Mb6_Poll();
+#elif BSP_MB_SCHED_TEST
+    Mb5_Poll();
+#else
+    MbTest_Poll();
+#endif
+#else
     MbApp_Poll();
+#endif
+#if BSP_MB_IWDG_ENABLE
+    MbWdg_Feed();
+#endif
 #else
     AppTest_Task();   /* 测试任务：按键扫描、事件处理、运行指示（内部按毫秒计时，非阻塞） */
 #endif

@@ -1,0 +1,10 @@
+profile,config,flash_bytes,flash_pct,ram_bytes,ram_pct,g_mb_stats_addr,g_mb_stats_size,note
+Debug V1.0 default slave,"single node, UI on, IWDG on",34668,52.90,5544,27.07,0x20000728,264,build/Debug
+Release V1.0 default slave,"single node, UI on, IWDG on",20348,31.05,5536,27.03,0x20000720,264,build/Release
+Debug Stage6 slave,"single node, UI off, IWDG on",30388,46.37,5128,25.04,0x2000058C,264,build/p6_slave
+Debug Stage6 master,"P6 script, IWDG on",32076,48.94,5664,27.66,0x2000058C,264,build/p6_master
+Release Stage6 slave,"single node, UI off, IWDG on",16308,24.88,5120,25.00,0x20000584,264,build/p6_release
+Stage4 regression slave,"single node, UI off",30388,46.37,5128,25.04,0x2000058C,264,build/p6_regress_slave
+Stage4 regression master,"21 steps + 200 stress reads",33692,51.41,5448,26.60,0x20000728,264,build/p6_regress_master
+Stage5 4-node slave,"multi slave, UI off",30040,45.84,5808,28.36,0x2000058C,264,build/p6_s5_slave
+Stage5 scheduler master,"scheduler experiment",29920,45.65,5728,27.97,0x2000058C,264,build/p6_s5_master

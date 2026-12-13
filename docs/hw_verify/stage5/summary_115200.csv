@@ -1,0 +1,23 @@
+metric,value,unit,note
+unit1_ok_full_online_10s,101,polls,baseline
+unit1_ok_node3_offline_no_backoff_10s,41,polls,41/101 = 40.5%
+unit1_ok_node3_offline_backoff_10s,99,polls,99/101 = 98.0%
+recover_ms_after_node3_online,3104,ms,<= 4000 ms backoff cap
+recover_ok,1,bool,first unit3 poll accepted
+high_priority_write_posts,21,writes,"5 ms frame gap, 250 ms injection period"
+high_priority_write_ok,20,writes,one completed after phase snapshot
+high_priority_write_bypass,20,writes,write started while a poll was due
+high_priority_write_latency_last,44,ms,enqueue->completion
+high_priority_write_latency_max,64,ms,worst case behind 60 ms node2 reply
+high_priority_write_latency_avg,32.0,ms,640 ms / 20
+mb_e2_bad_crc_rejects,6,frames,node4 bad CRC
+mb_e2_wrong_unit_rejects,6,frames,"node4 valid CRC, wrong unit"
+mb_e2_busy_exceptions,11,frames,node2 exception 0x06
+unit1_ok_during_bad_crc_4s,46,polls,no unit1 failure observed
+unit1_ok_during_wrong_unit_4s,45,polls,no unit1 failure observed
+unit1_ok_during_busy_4s,45,polls,no unit1 failure observed
+broadcast_silent_write,1,frame,"unit 0 FC06 HR1=42, zero reply"
+broadcast_write_nodes_applied,4,nodes,HR1=42 on 0x01..0x04
+scheduler_probe_attempts,12,probes,includes node3/node4
+scheduler_probe_ok,2,probes,node3 recovery probes
+scheduler_queue_left,0,writes,no queue leak at end

@@ -1,0 +1,13 @@
+$ python3 tools/regmap_gen.py --check
+REGMAP CHECK PASS
+check_exit=0
+$ gcc -std=c11 -Wall -Wextra -Werror -fsanitize=address,undefined -I BSP/Inc ... tests/host/test_modbus.c
+gcc_exit=0
+$ ./build/v10_host/test_modbus
+Modbus RTU host tests PASS
+run_exit=0
+$ python3 tools/hw/v10rc_audit.py
+CSV resources.csv            rows=7 widths=[9] PASS
+CSV summary.csv              rows=11 widths=[4] PASS
+AUDIT PASS
+audit_exit=0

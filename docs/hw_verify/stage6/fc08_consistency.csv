@@ -1,0 +1,13 @@
+check,injected,expected_delta,observed_delta,consistent
+frames_rx,10 (+1 snapshot),11,11,yes
+crc_errors,5,5,5,yes
+exception_replies,2,2,2,yes
+requests,5 (+1 snapshot),6,6,yes
+no_response,3,3,3,yes
+broadcast_writes,3,3,3,yes
+standard_16bit_vs_snapshot,-,pass,pass,yes
+final_snapshot_frames_rx,-,SWD 25734,FC08 25734,yes
+final_snapshot_requests,-,SWD 25734,FC08 25734,yes
+final_snapshot_crc_errors,-,SWD 0,FC08 0,yes
+final_snapshot_exception_replies,-,SWD 0,FC08 0,yes
+final_snapshot_no_response,-,SWD 0,FC08 0,yes

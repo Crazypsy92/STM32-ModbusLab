@@ -1,0 +1,7 @@
+Command:
+gcc -std=c11 -Wall -Wextra -Werror -fsanitize=address,undefined \
+  -I BSP/Inc BSP/Src/modbus.c BSP/Src/modbus_master.c BSP/Src/modbus_codec.c \
+  tests/host/test_modbus.c -o build/host/test_modbus
+
+Result: exit code 0, no compiler output (0 error / 0 warning).
+Run log: raw/host_run.log -> "Modbus RTU host tests PASS", exit code 0.
