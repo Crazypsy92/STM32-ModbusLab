@@ -36,13 +36,13 @@
  * @brief 总线操作结果（负值为错误，便于与返回 0 成功的协议层统一）
  */
 typedef enum {
-    I2C_BUS_OK              = 0,    /**< 成功 */
-    I2C_BUS_ERROR_PARAM     = -1,   /**< 参数非法 */
-    I2C_BUS_ERROR_TIMEOUT   = -2,   /**< 等待标志超时 */
-    I2C_BUS_ERROR_NACK      = -3,   /**< 从机无应答 */
-    I2C_BUS_ERROR_BUSY      = -4,   /**< 总线忙 / 被其它设备占用 */
-    I2C_BUS_ERROR_RECOVERY  = -5,   /**< 硬件恢复失败 */
-    I2C_BUS_ERROR_UNSUPPORTED = -6  /**< 实现方未提供该能力（如异步路径） */
+    I2C_BUS_OK = 0,                /**< 成功 */
+    I2C_BUS_ERROR_PARAM = -1,      /**< 参数非法 */
+    I2C_BUS_ERROR_TIMEOUT = -2,    /**< 等待标志超时 */
+    I2C_BUS_ERROR_NACK = -3,       /**< 从机无应答 */
+    I2C_BUS_ERROR_BUSY = -4,       /**< 总线忙 / 被其它设备占用 */
+    I2C_BUS_ERROR_RECOVERY = -5,   /**< 硬件恢复失败 */
+    I2C_BUS_ERROR_UNSUPPORTED = -6 /**< 实现方未提供该能力（如异步路径） */
 } i2c_bus_status_t;
 
 /* ==================== 设备级配置 ==================== */
@@ -52,16 +52,17 @@ typedef enum {
  * @note  当前 STM32 LL 后端只实现 7 位地址，10 位会返回 I2C_BUS_ERROR_PARAM
  */
 typedef enum {
-    I2C_BUS_ADDR_7BIT = 0,          /**< 7 位从机地址（最常用） */
-    I2C_BUS_ADDR_10BIT              /**< 10 位从机地址（预留） */
+    I2C_BUS_ADDR_7BIT = 0, /**< 7 位从机地址（最常用） */
+    I2C_BUS_ADDR_10BIT     /**< 10 位从机地址（预留） */
 } i2c_bus_addr_mode_t;
 
 /**
  * @brief 设备级总线参数（占用总线时切换）
  */
 typedef struct {
-    uint32_t            clock_hz;   /**< 目标 SCL 频率（Hz），实现方可向下取整 */
-    i2c_bus_addr_mode_t addr_mode;  /**< 从机地址位宽 */
+    uint32_t clock_hz;             /**< 目标 SCL 频率（Hz），实现方可向下取整 */
+    i2c_bus_addr_mode_t addr_mode; /**< 从机地址位宽 */
+    uint8_t reserved[3]; /**< 显式填充：addr_mode 为 1 字节，保留 4 字节对齐 */
 } i2c_bus_config_t;
 
 /* ==================== 单次事务消息 ==================== */
@@ -70,8 +71,8 @@ typedef struct {
  * @brief 事务模式
  */
 typedef enum {
-    I2C_BUS_XFER_STREAM = 0,        /**< 流模式：直接收发，无字地址（如 OLED） */
-    I2C_BUS_XFER_MEM                /**< 内存模式：先发 1/2 字节字地址（如 EEPROM） */
+    I2C_BUS_XFER_STREAM = 0, /**< 流模式：直接收发，无字地址（如 OLED） */
+    I2C_BUS_XFER_MEM         /**< 内存模式：先发 1/2 字节字地址（如 EEPROM） */
 } i2c_bus_xfer_mode_t;
 
 /**
@@ -80,13 +81,13 @@ typedef enum {
  *        MEM 模式下 mem_addr_size 必须为 1 或 2。
  */
 typedef struct {
-    uint16_t        dev_addr;       /**< 7 位从机地址（不含读写位） */
-    uint16_t        mem_addr;       /**< 字地址（MEM 模式使用） */
-    uint8_t         mem_addr_size;  /**< 字地址字节数：1 或 2（MEM 模式使用） */
-    uint8_t         mode;           /**< i2c_bus_xfer_mode_t */
-    const uint8_t  *tx;             /**< 发送缓冲区，可为 NULL */
-    uint8_t        *rx;             /**< 接收缓冲区，可为 NULL */
-    uint16_t        len;            /**< 传输字节数 */
+    const uint8_t *tx;     /**< 发送缓冲区，可为 NULL */
+    uint8_t *rx;           /**< 接收缓冲区，可为 NULL */
+    uint16_t dev_addr;     /**< 7 位从机地址（不含读写位） */
+    uint16_t mem_addr;     /**< 字地址（MEM 模式使用） */
+    uint16_t len;          /**< 传输字节数 */
+    uint8_t mem_addr_size; /**< 字地址字节数：1 或 2（MEM 模式使用） */
+    uint8_t mode;          /**< i2c_bus_xfer_mode_t */
 } i2c_bus_msg_t;
 
 /* ==================== 总线对象与操作表 ==================== */
@@ -143,20 +144,22 @@ typedef struct {
     int (*in_isr)(i2c_bus_t *bus);
 } i2c_bus_ops_t;
 
+/** @brief i2c_bus. */
 struct i2c_bus {
-    const i2c_bus_ops_t *ops;          /**< 操作表 */
-    void                *ctx;          /**< 实现方私有上下文 */
-    const void          *owner;        /**< 当前事务占用者，NULL=空闲 */
-    uint16_t             depth;        /**< 事务嵌套深度：同一 owner 可重入 */
-    volatile uint32_t    rejects;      /**< 被拒绝的占用请求计数（调试/测试用） */
-    i2c_bus_config_t     current_cfg;  /**< 当前事务生效的配置 */
+    const i2c_bus_ops_t *ops;     /**< 操作表 */
+    void *ctx;                    /**< 实现方私有上下文 */
+    const void *owner;            /**< 当前事务占用者，NULL=空闲 */
+    volatile uint32_t rejects;    /**< 被拒绝的占用请求计数（调试/测试用） */
+    i2c_bus_config_t current_cfg; /**< 当前事务生效的配置 */
+    i2c_bus_done_cb_t pending_cb; /**< 完成回调，可为 NULL */
+    volatile int async_result;    /**< 最近一次异步事务结果 */
+    const void *pending_owner;    /**< 异步事务发起者（完成回调回传） */
+    uint16_t depth;               /**< 事务嵌套深度：同一 owner 可重入 */
 
     /* 异步事务状态（pending != 0 时总线保持被占用直到事务真正结束） */
-    volatile uint8_t     pending;      /**< 1=有异步事务在飞行中 */
-    const void          *pending_owner;/**< 异步事务发起者（完成回调回传） */
-    i2c_bus_done_cb_t    pending_cb;   /**< 完成回调，可为 NULL */
-    volatile int         async_result; /**< 最近一次异步事务结果 */
-    i2c_bus_msg_t        pending_msg;  /**< 事务消息副本，覆盖整个异步生命周期 */
+    volatile uint8_t pending;  /**< 1=有异步事务在飞行中 */
+    uint8_t reserved[1];       /**< 显式填充：保持 4 字节对齐 */
+    i2c_bus_msg_t pending_msg; /**< 事务消息副本，覆盖整个异步生命周期 */
 };
 
 /* ==================== 内联仲裁实现 ==================== */
@@ -165,25 +168,22 @@ struct i2c_bus {
  * @brief 切换总线参数（空指针安全）
  * @note  仅允许总线空闲时调用；同 owner 嵌套由 acquire() 处理
  */
-static inline int i2c_bus_configure(i2c_bus_t *bus, const i2c_bus_config_t *cfg)
-{
+static inline int i2c_bus_configure(i2c_bus_t *bus, const i2c_bus_config_t *cfg) {
     if (bus == NULL || bus->ops == NULL || bus->ops->configure == NULL || cfg == NULL) {
         return I2C_BUS_ERROR_PARAM;
     }
     if (bus->owner != NULL) {
-        return I2C_BUS_ERROR_BUSY;      /* 总线已被占用，禁止改配置 */
+        return I2C_BUS_ERROR_BUSY; /* 总线已被占用，禁止改配置 */
     }
     return bus->ops->configure(bus, cfg);
 }
 
 /** @brief 两个配置是否完全一致 */
-static inline int i2c_bus_cfg_equal(const i2c_bus_config_t *a, const i2c_bus_config_t *b)
-{
+static inline int i2c_bus_cfg_equal(const i2c_bus_config_t *a, const i2c_bus_config_t *b) {
     if (a == NULL || b == NULL) {
         return 0;
     }
-    return (a->clock_hz  == b->clock_hz) &&
-           (a->addr_mode == b->addr_mode);
+    return (a->clock_hz == b->clock_hz) && (a->addr_mode == b->addr_mode);
 }
 
 /**
@@ -194,8 +194,7 @@ static inline int i2c_bus_cfg_equal(const i2c_bus_config_t *a, const i2c_bus_con
  * @return I2C_BUS_OK 成功；负值表示参数非法 / 被占用 / ISR / 嵌套配置不一致
  * @note  首次占用才 configure；同 owner 嵌套不重配，且 cfg 必须与首次一致。
  */
-static inline int i2c_bus_acquire(i2c_bus_t *bus, const void *owner, const i2c_bus_config_t *cfg)
-{
+static inline int i2c_bus_acquire(i2c_bus_t *bus, const void *owner, const i2c_bus_config_t *cfg) {
     if (bus == NULL || bus->ops == NULL || owner == NULL || cfg == NULL) {
         return I2C_BUS_ERROR_PARAM;
     }
@@ -231,8 +230,8 @@ static inline int i2c_bus_acquire(i2c_bus_t *bus, const void *owner, const i2c_b
         if (ret != I2C_BUS_OK) {
             return ret;
         }
-        bus->owner       = owner;
-        bus->depth       = 1U;
+        bus->owner = owner;
+        bus->depth = 1U;
         bus->current_cfg = *cfg;
     } else {
         /* 同 owner 嵌套：配置必须与首次完全一致 */
@@ -251,8 +250,7 @@ static inline int i2c_bus_acquire(i2c_bus_t *bus, const void *owner, const i2c_b
  *         0 仍为同 owner 嵌套占用；
  *         负值表示参数非法 / 非占用者 / depth 已为 0
  */
-static inline int i2c_bus_release(i2c_bus_t *bus, const void *owner)
-{
+static inline int i2c_bus_release(i2c_bus_t *bus, const void *owner) {
     if (bus == NULL || owner == NULL) {
         return I2C_BUS_ERROR_PARAM;
     }
@@ -265,42 +263,40 @@ static inline int i2c_bus_release(i2c_bus_t *bus, const void *owner)
         return I2C_BUS_ERROR_BUSY;
     }
     if (bus->owner != owner) {
-        return I2C_BUS_ERROR_BUSY;      /* 非占用者无权释放 */
+        return I2C_BUS_ERROR_BUSY; /* 非占用者无权释放 */
     }
     if (bus->depth == 0U) {
-        return I2C_BUS_ERROR_BUSY;      /* 没有可释放的嵌套层级 */
+        return I2C_BUS_ERROR_BUSY; /* 没有可释放的嵌套层级 */
     }
 
     bus->depth--;
     if (bus->depth == 0U) {
         bus->owner = NULL;
-        return 1;                       /* 完全释放 */
+        return 1; /* 完全释放 */
     }
-    return 0;                           /* 仍有嵌套 */
+    return 0; /* 仍有嵌套 */
 }
 
 /** @brief 查询当前占用者（无占用返回 NULL） */
-static inline const void *i2c_bus_owner(const i2c_bus_t *bus)
-{
+static inline const void *i2c_bus_owner(const i2c_bus_t *bus) {
     return (bus == NULL) ? NULL : bus->owner;
 }
 
 /** @brief 查询当前嵌套深度 */
-static inline uint16_t i2c_bus_depth(const i2c_bus_t *bus)
-{
+static inline uint16_t i2c_bus_depth(const i2c_bus_t *bus) {
     return (bus == NULL) ? 0U : bus->depth;
 }
 
 /**
  * @brief 执行一次 I2C 事务（空指针安全）
+ * @param[in,out] bus 总线对象
  * @param owner 必须是当前总线占用者，且 depth > 0
+ * @param[in] msg 事务描述
  * @note  必须先 i2c_bus_acquire() 取得总线，否则返回 I2C_BUS_ERROR_BUSY
  */
-static inline int i2c_bus_transfer(i2c_bus_t *bus, const void *owner,
-                                   const i2c_bus_msg_t *msg)
-{
-    if (bus == NULL || bus->ops == NULL || bus->ops->transfer == NULL ||
-        owner == NULL || msg == NULL) {
+static inline int i2c_bus_transfer(i2c_bus_t *bus, const void *owner, const i2c_bus_msg_t *msg) {
+    if (bus == NULL || bus->ops == NULL || bus->ops->transfer == NULL || owner == NULL ||
+        msg == NULL) {
         return I2C_BUS_ERROR_PARAM;
     }
     if (bus->pending) {
@@ -317,10 +313,8 @@ static inline int i2c_bus_transfer(i2c_bus_t *bus, const void *owner,
 /**
  * @brief 探测从机是否应答（必须持有总线）
  */
-static inline int i2c_bus_probe(i2c_bus_t *bus, const void *owner, uint16_t dev_addr)
-{
-    if (bus == NULL || bus->ops == NULL || bus->ops->probe == NULL ||
-        owner == NULL) {
+static inline int i2c_bus_probe(i2c_bus_t *bus, const void *owner, uint16_t dev_addr) {
+    if (bus == NULL || bus->ops == NULL || bus->ops->probe == NULL || owner == NULL) {
         return I2C_BUS_ERROR_PARAM;
     }
     if (bus->pending) {
@@ -349,20 +343,18 @@ static inline int i2c_bus_probe(i2c_bus_t *bus, const void *owner, uint16_t dev_
  *        的 acquire / transfer / probe / release 全部被拒绝。
  */
 static inline int i2c_bus_transfer_async(i2c_bus_t *bus, const void *owner,
-                                         const i2c_bus_msg_t *msg,
-                                         i2c_bus_done_cb_t done_cb)
-{
+                                         const i2c_bus_msg_t *msg, i2c_bus_done_cb_t done_cb) {
     int ret;
 
     if (bus == NULL || bus->ops == NULL || owner == NULL || msg == NULL) {
         return I2C_BUS_ERROR_PARAM;
     }
     if (bus->ops->transfer_async == NULL) {
-        return I2C_BUS_ERROR_UNSUPPORTED;   /* 当前后端没有异步路径 */
+        return I2C_BUS_ERROR_UNSUPPORTED; /* 当前后端没有异步路径 */
     }
     if (bus->pending) {
         bus->rejects++;
-        return I2C_BUS_ERROR_BUSY;          /* 已有异步事务在飞行 */
+        return I2C_BUS_ERROR_BUSY; /* 已有异步事务在飞行 */
     }
     if (bus->owner != owner || bus->depth == 0U) {
         bus->rejects++;
@@ -374,28 +366,26 @@ static inline int i2c_bus_transfer_async(i2c_bus_t *bus, const void *owner,
         return I2C_BUS_ERROR_BUSY;
     }
     /* 与同步事务相同的消息约束 */
-    if (msg->dev_addr > 0x7FU || msg->len == 0U ||
-        (msg->tx == NULL) == (msg->rx == NULL)) {
+    if (msg->dev_addr > 0x7FU || msg->len == 0U || (msg->tx == NULL) == (msg->rx == NULL)) {
         return I2C_BUS_ERROR_PARAM;
     }
-    if (msg->mode == I2C_BUS_XFER_MEM &&
-        msg->mem_addr_size != 1U && msg->mem_addr_size != 2U) {
+    if (msg->mode == I2C_BUS_XFER_MEM && msg->mem_addr_size != 1U && msg->mem_addr_size != 2U) {
         return I2C_BUS_ERROR_PARAM;
     }
 
     /* 消息必须拷贝：异步期间调用方传入的栈上消息可能已失效 */
-    bus->pending_msg   = *msg;
+    bus->pending_msg = *msg;
     bus->pending_owner = owner;
-    bus->pending_cb    = done_cb;
-    bus->async_result  = I2C_BUS_OK;
-    bus->pending       = 1U;
+    bus->pending_cb = done_cb;
+    bus->async_result = I2C_BUS_OK;
+    bus->pending = 1U;
 
     ret = bus->ops->transfer_async(bus, &bus->pending_msg);
     if (ret != I2C_BUS_OK) {
         /* 启动失败：立即归还占用，不触发完成回调 */
-        bus->pending       = 0U;
+        bus->pending = 0U;
         bus->pending_owner = NULL;
-        bus->pending_cb    = NULL;
+        bus->pending_cb = NULL;
         if (ret == I2C_BUS_ERROR_BUSY) {
             bus->rejects++;
         }
@@ -410,8 +400,7 @@ static inline int i2c_bus_transfer_async(i2c_bus_t *bus, const void *owner,
  * @note  自动把总线交还给发起者并触发完成回调；未处于 pending 时安全返回。
  *        允许在中断上下文调用。
  */
-static inline void i2c_bus_async_finish(i2c_bus_t *bus, int result)
-{
+static inline void i2c_bus_async_finish(i2c_bus_t *bus, int result) {
     const void *owner;
     i2c_bus_done_cb_t cb;
 
@@ -420,7 +409,7 @@ static inline void i2c_bus_async_finish(i2c_bus_t *bus, int result)
     }
 
     owner = bus->pending_owner;
-    cb    = bus->pending_cb;
+    cb = bus->pending_cb;
 
     /* 先归还占用，再清 pending：任一中间态都会被其它请求安全拒绝 */
     if (bus->depth > 0U) {
@@ -430,10 +419,10 @@ static inline void i2c_bus_async_finish(i2c_bus_t *bus, int result)
         }
     }
 
-    bus->async_result  = result;
+    bus->async_result = result;
     bus->pending_owner = NULL;
-    bus->pending_cb    = NULL;
-    bus->pending       = 0U;
+    bus->pending_cb = NULL;
+    bus->pending = 0U;
 
     if (cb != NULL) {
         cb(owner, result);
@@ -441,8 +430,7 @@ static inline void i2c_bus_async_finish(i2c_bus_t *bus, int result)
 }
 
 /** @brief 是否有异步事务在飞行中（1=有） */
-static inline int i2c_bus_is_pending(const i2c_bus_t *bus)
-{
+static inline int i2c_bus_is_pending(const i2c_bus_t *bus) {
     return (bus != NULL && bus->pending != 0U) ? 1 : 0;
 }
 
@@ -454,9 +442,8 @@ static inline int i2c_bus_is_pending(const i2c_bus_t *bus)
  * @return 事务结果码；等待超时返回 I2C_BUS_ERROR_TIMEOUT
  * @note  当前没有事务在飞行时立即返回最近一次结果；完成回调仍会照常触发。
  */
-static inline int i2c_bus_wait(i2c_bus_t *bus, uint32_t timeout_us,
-                               uint32_t (*time_us)(void))
-{
+static inline int i2c_bus_wait(const i2c_bus_t *bus, uint32_t timeout_us,
+                               uint32_t (*time_us)(void)) {
     uint32_t start;
 
     if (bus == NULL || time_us == NULL) {

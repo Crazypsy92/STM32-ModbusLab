@@ -21,6 +21,9 @@
  */
 
 /* Includes */
+/** @brief newlib 系统调用弱符号标记 */
+#define WEAK_SYSCALL __attribute__((weak))
+
 #include <sys/stat.h>
 #include <stdlib.h>
 #include <errno.h>
@@ -30,149 +33,212 @@
 #include <sys/time.h>
 #include <sys/times.h>
 
-
 /* Variables */
+/** @brief ch.
+ * @param[in] ch 参数。
+ * @return 执行结果。
+ */
 extern int __io_putchar(int ch) __attribute__((weak));
+/** @brief 从标准输入读取一个字符（弱符号，可由调试器重定向）。 */
 extern int __io_getchar(void) __attribute__((weak));
 
-
-char *__env[1] = { 0 };
+char *__env[1] = {0};
+/** @brief Operation.
+ */
 char **environ = __env;
 
-
 /* Functions */
-void initialise_monitor_handles()
-{
+/** @brief Operation.
+ */
+void initialise_monitor_handles() {
 }
 
-int _getpid(void)
-{
-  return 1;
+/** @brief 返回进程 ID（裸机存根恒为 1）。 */
+int _getpid(void) {
+    return 1;
 }
 
-int _kill(int pid, int sig)
-{
-  (void)pid;
-  (void)sig;
-  errno = EINVAL;
-  return -1;
+/** @brief Operation.
+ * @param[in] pid 参数。
+ * @param[in] sig 参数。
+ * @return 执行结果。
+ */
+int _kill(int pid, int sig) {
+    (void)pid;
+    (void)sig;
+    errno = EINVAL;
+    return -1;
 }
 
-void _exit (int status)
-{
-  _kill(status, -1);
-  while (1) {}    /* Make sure we hang here */
+/** @brief status.
+ * @param[in] status 参数。
+ */
+void _exit(int status) {
+    _kill(status, -1);
+    while (1) {
+    } /* Make sure we hang here */
 }
 
-__attribute__((weak)) int _read(int file, char *ptr, int len)
-{
-  (void)file;
-  int DataIdx;
+/**
+ * @brief 从文件描述符读取数据（newlib 存根）
+ * @param[in] file 文件描述符
+ * @param[out] ptr 接收缓冲区
+ * @param[in] len 最大读取长度
+ * @return 实际读取长度
+ */
+WEAK_SYSCALL int _read(int file, char *ptr, int len) {
+    (void)file;
+    int DataIdx;
 
-  for (DataIdx = 0; DataIdx < len; DataIdx++)
-  {
-    *ptr++ = __io_getchar();
-  }
+    for (DataIdx = 0; DataIdx < len; DataIdx++) {
+        *ptr++ = (char)__io_getchar();
+    }
 
-  return len;
+    return len;
 }
 
-__attribute__((weak)) int _write(int file, char *ptr, int len)
-{
-  (void)file;
-  int DataIdx;
+/**
+ * @brief 向文件描述符写入数据（newlib 存根）
+ * @param[in] file 文件描述符
+ * @param[in] ptr 待写缓冲区
+ * @param[in] len 写入长度
+ * @return 实际写入长度
+ */
+WEAK_SYSCALL int _write(int file, const char *ptr, int len) {
+    (void)file;
+    int DataIdx;
 
-  for (DataIdx = 0; DataIdx < len; DataIdx++)
-  {
-    __io_putchar(*ptr++);
-  }
-  return len;
+    for (DataIdx = 0; DataIdx < len; DataIdx++) {
+        __io_putchar(*ptr++);
+    }
+    return len;
 }
 
-int _close(int file)
-{
-  (void)file;
-  return -1;
+/** @brief file.
+ * @param[in] file 参数。
+ * @return 执行结果。
+ */
+int _close(int file) {
+    (void)file;
+    return -1;
 }
 
-
-int _fstat(int file, struct stat *st)
-{
-  (void)file;
-  st->st_mode = S_IFCHR;
-  return 0;
+/** @brief Operation.
+ * @param[in] file 参数。
+ * @param[in] st 参数。
+ * @return 执行结果。
+ */
+int _fstat(int file, struct stat *st) {
+    (void)file;
+    st->st_mode = S_IFCHR;
+    return 0;
 }
 
-int _isatty(int file)
-{
-  (void)file;
-  return 1;
+/** @brief file.
+ * @param[in] file 参数。
+ * @return 执行结果。
+ */
+int _isatty(int file) {
+    (void)file;
+    return 1;
 }
 
-int _lseek(int file, int ptr, int dir)
-{
-  (void)file;
-  (void)ptr;
-  (void)dir;
-  return 0;
+/** @brief Operation.
+ * @param[in] file 参数。
+ * @param[in] ptr 参数。
+ * @param[in] dir 参数。
+ * @return 执行结果。
+ */
+int _lseek(int file, int ptr, int dir) {
+    (void)file;
+    (void)ptr;
+    (void)dir;
+    return 0;
 }
 
-int _open(char *path, int flags, ...)
-{
-  (void)path;
-  (void)flags;
-  /* Pretend like we always fail */
-  return -1;
+/**
+ * @brief 打开文件或设备（newlib 存根）
+ * @param[in] path 路径
+ * @param[in] flags 打开标志
+ * @return 恒返回 -1（不支持）
+ */
+int _open(char *path, int flags, ...) {
+    (void)path;
+    (void)flags;
+    /* Pretend like we always fail */
+    return -1;
 }
 
-int _wait(int *status)
-{
-  (void)status;
-  errno = ECHILD;
-  return -1;
+/** @brief status.
+ * @param[in] status 参数。
+ * @return 执行结果。
+ */
+int _wait(int *status) {
+    (void)status;
+    errno = ECHILD;
+    return -1;
 }
 
-int _unlink(char *name)
-{
-  (void)name;
-  errno = ENOENT;
-  return -1;
+/** @brief name.
+ * @param[in] name 参数。
+ * @return 执行结果。
+ */
+int _unlink(char *name) {
+    (void)name;
+    errno = ENOENT;
+    return -1;
 }
 
-clock_t _times(struct tms *buf)
-{
-  (void)buf;
-  return -1;
+/** @brief buf.
+ * @param[in] buf 参数。
+ * @return 执行结果。
+ */
+clock_t _times(struct tms *buf) {
+    (void)buf;
+    return (clock_t)-1;
 }
 
-int _stat(const char *file, struct stat *st)
-{
-  (void)file;
-  st->st_mode = S_IFCHR;
-  return 0;
+/** @brief Operation.
+ * @param[in] file 参数。
+ * @param[in] st 参数。
+ * @return 执行结果。
+ */
+int _stat(const char *file, struct stat *st) {
+    (void)file;
+    st->st_mode = S_IFCHR;
+    return 0;
 }
 
-int _link(char *old, char *new)
-{
-  (void)old;
-  (void)new;
-  errno = EMLINK;
-  return -1;
+/** @brief Operation.
+ * @param[in] old 参数。
+ * @param[in] new 参数。
+ * @return 执行结果。
+ */
+int _link(char *old, char *new) {
+    (void)old;
+    (void)new;
+    errno = EMLINK;
+    return -1;
 }
 
-int _fork(void)
-{
-  errno = EAGAIN;
-  return -1;
+/** @brief fork 不受支持，恒返回错误。 */
+int _fork(void) {
+    errno = EAGAIN;
+    return -1;
 }
 
-int _execve(char *name, char **argv, char **env)
-{
-  (void)name;
-  (void)argv;
-  (void)env;
-  errno = ENOMEM;
-  return -1;
+/** @brief Operation.
+ * @param[in] name 参数。
+ * @param[in] argv 参数。
+ * @param[in] env 参数。
+ * @return 执行结果。
+ */
+int _execve(char *name, char **argv, char **env) {
+    (void)name;
+    (void)argv;
+    (void)env;
+    errno = ENOMEM;
+    return -1;
 }
 
 // --- Picolibc Specific Section ---
@@ -185,11 +251,10 @@ int _execve(char *name, char **argv, char **env)
  * @param file FILE stream pointer (ignored).
  * @retval int The character written.
  */
-static int starm_putc(char c, FILE *file)
-{
-	(void) file;
-  __io_putchar(c);
-	return c;
+static int starm_putc(char c, FILE *file) {
+    (void)file;
+    __io_putchar(c);
+    return c;
 }
 
 /**
@@ -198,21 +263,17 @@ static int starm_putc(char c, FILE *file)
  * @param file FILE stream pointer (ignored).
  * @retval int The character read, cast to an unsigned char then int.
  */
-static int starm_getc(FILE *file)
-{
-	unsigned char c;
-	(void) file;
-  c = __io_getchar();
-	return c;
+static int starm_getc(FILE *file) {
+    unsigned char c;
+    (void)file;
+    c = __io_getchar();
+    return c;
 }
 
 // Define and initialize the standard I/O streams for Picolibc.
 // FDEV_SETUP_STREAM connects the starm_putc and starm_getc helper functions to a FILE structure.
 // _FDEV_SETUP_RW indicates the stream is for reading and writing.
-static FILE __stdio = FDEV_SETUP_STREAM(starm_putc,
-					starm_getc,
-					NULL,
-					_FDEV_SETUP_RW);
+static FILE __stdio = FDEV_SETUP_STREAM(starm_putc, starm_getc, NULL, _FDEV_SETUP_RW);
 
 // Assign the standard stream pointers (stdin, stdout, stderr) to the initialized stream.
 // Picolibc uses these pointers for standard I/O operations (printf, scanf, etc.).

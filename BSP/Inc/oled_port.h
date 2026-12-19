@@ -16,8 +16,8 @@
  * @brief 底层总线操作结果
  */
 typedef enum {
-    OLED_PORT_OK = 0,       /**< 发送成功 */
-    OLED_PORT_ERROR         /**< 发送失败（参数错误 / ACK 失败 / 总线忙等） */
+    OLED_PORT_OK = 0, /**< 发送成功 */
+    OLED_PORT_ERROR   /**< 发送失败（参数错误 / ACK 失败 / 总线忙等） */
 } OLED_PortResult;
 
 /** @brief 初始化底层总线（共享 I2C），由 OLED_Init 自动调用 */

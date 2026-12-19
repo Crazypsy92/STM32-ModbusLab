@@ -35,20 +35,18 @@ volatile uint32_t g_mb_hang_request;
 static MbParam param;
 static uint8_t factory_erase_pending;
 
-static int param_apply(void *ctx, uint8_t unit, uint32_t baud)
-{
+static int param_apply(void *ctx, uint8_t unit, uint32_t baud) {
     (void)ctx;
     if (baud != MbPort_GetBaud()) {
         if (!MbPort_SetBaud(baud))
-            return 0;               /* port busy: caller retries */
+            return 0; /* port busy: caller retries */
     }
     Mb_SetUnit(dev_ptr, unit);
     dev_ptr->cfg_baud = baud;
     return 1;
 }
 
-static int param_persist(void *ctx, uint8_t unit, uint32_t baud)
-{
+static int param_persist(void *ctx, uint8_t unit, uint32_t baud) {
     (void)ctx;
     if (!MbCfg_Save(unit, baud)) {
         g_mb_stats.cfg_persist_errors++;
@@ -57,8 +55,7 @@ static int param_persist(void *ctx, uint8_t unit, uint32_t baud)
     return 1;
 }
 
-static void param_service(uint32_t now)
-{
+static void param_service(uint32_t now) {
     if (MbPort_TxBusy() || !MbPort_RxIdle())
         return;
 
@@ -73,15 +70,14 @@ static void param_service(uint32_t now)
     }
     MbParam_Tick(&param, now);
 
-    dev_ptr->cfg_state = (param.state == MB_PARAM_TRIAL) ? MB_CFG_STATE_TRIAL
-                         : (param.state == MB_PARAM_COMMITTED)
-                               ? MB_CFG_STATE_COMMITTED
-                               : MB_CFG_STATE_IDLE;
+    dev_ptr->cfg_state = (param.state == MB_PARAM_TRIAL)       ? MB_CFG_STATE_TRIAL
+                         : (param.state == MB_PARAM_COMMITTED) ? MB_CFG_STATE_COMMITTED
+                                                               : MB_CFG_STATE_IDLE;
     /* PENDING covers the time between the FC06 reply and the actual port
      * switch; TRIAL covers the confirmation window. Both must answer 06 to a
      * second baud/unit/factory request instead of echoing it as accepted. */
-    dev_ptr->cfg_busy = (param.state == MB_PARAM_PENDING ||
-                         param.state == MB_PARAM_TRIAL) ? 1u : 0u;
+    dev_ptr->cfg_busy =
+        (param.state == MB_PARAM_PENDING || param.state == MB_PARAM_TRIAL) ? 1u : 0u;
     dev_ptr->cfg_baud = param.active_baud;
     dev_ptr->cfg_rollbacks = (uint16_t)param.rollbacks;
     dev_ptr->cfg_commits = (uint16_t)param.commits;
@@ -90,8 +86,7 @@ static void param_service(uint32_t now)
     g_mb_stats.cfg_commits = param.commits;
 }
 
-static void param_device_command(void)
-{
+static void param_device_command(void) {
     uint8_t cmd = dev_ptr->cfg_cmd;
     dev_ptr->cfg_cmd = MB_CFG_CMD_NONE;
     if (cmd == MB_CFG_CMD_NONE)
@@ -118,12 +113,11 @@ static void param_device_command(void)
         if (param.commits != was) {
             dev_ptr->cfg_commits = (uint16_t)param.commits;
             g_mb_stats.cfg_commits = param.commits;
-            dev_ptr->cfg_busy = 0u;   /* COMMITTED accepts a new request */
+            dev_ptr->cfg_busy = 0u; /* COMMITTED accepts a new request */
         }
     } else if (cmd == MB_CFG_CMD_FACTORY) {
         factory_erase_pending = 1u;
-        if (MbParam_Factory(&param, MB_HR_CFG_UNIT_DEFAULT,
-                            MB_HR_CFG_BAUD_DEFAULT)) {
+        if (MbParam_Factory(&param, MB_HR_CFG_UNIT_DEFAULT, MB_HR_CFG_BAUD_DEFAULT)) {
             g_mb_stats.cfg_requests++;
             dev_ptr->cfg_busy = 1u;
         }
@@ -160,16 +154,13 @@ static MbDevice dev;
 volatile uint32_t g_mb_fault_request;
 
 #if BSP_MB_MULTI_SLAVE
-static int time_reached(uint32_t now, uint32_t due)
-{
+static int time_reached(uint32_t now, uint32_t due) {
     return (int32_t)(now - due) >= 0;
 }
 #endif
 
-static void refresh(uint32_t now)
-{
-    if (dev_ptr->holding[MB_HR_ENABLE] &&
-        now - sample_at >= dev_ptr->holding[MB_HR_PERIOD]) {
+static void refresh(uint32_t now) {
+    if (dev_ptr->holding[MB_HR_ENABLE] && now - sample_at >= dev_ptr->holding[MB_HR_PERIOD]) {
         sample_at = now;
         ++samples;
     }
@@ -182,68 +173,59 @@ static void refresh(uint32_t now)
     }
     /* Bit 0 is the actual active-low PC13 output; other bits are RAM fixtures. */
     dev_ptr->coils = (uint8_t)((dev_ptr->coils & 0xfeu) |
-        (!LL_GPIO_IsOutputPinSet(led_GPIO_Port, led_Pin) ? 1u : 0u));
-    dev_ptr->discrete = (uint8_t)((!Read_Pin_Level(KEY_ID_1) ? 1u : 0u) |
-        (!Read_Pin_Level(KEY_ID_2) ? 2u : 0u) |
-        (g_at24xx_online ? 4u : 0u));
+                               (!LL_GPIO_IsOutputPinSet(led_GPIO_Port, led_Pin) ? 1u : 0u));
+    dev_ptr->discrete =
+        (uint8_t)((!Read_Pin_Level(KEY_ID_1) ? 1u : 0u) | (!Read_Pin_Level(KEY_ID_2) ? 2u : 0u) |
+                  (g_at24xx_online ? 4u : 0u));
     dev_ptr->input[0] = (uint16_t)(dev_ptr->holding[MB_HR_ENABLE] |
-        (samples > dev_ptr->holding[MB_HR_THRESHOLD] ? 256u : 0u));
+                                   (samples > dev_ptr->holding[MB_HR_THRESHOLD] ? 256u : 0u));
     dev_ptr->input[1] = (uint16_t)now;
     dev_ptr->input[2] = (uint16_t)(now >> 16);
 }
 
 #if BSP_MODBUS_SLAVE_UI
-static void show_line(uint8_t y, const char *text)
-{
+static void show_line(uint8_t y, const char *text) {
     memset(g_oled.DisplayBuf[y / 8], 0, sizeof(g_oled.DisplayBuf[0]));
     memset(g_oled.DisplayBuf[y / 8 + 1], 0, sizeof(g_oled.DisplayBuf[0]));
     OLED_ShowString(&g_oled, 0, y, (char *)text, OLED_8X16);
     OLED_UpdateArea(&g_oled, 0, y, 128, 16);
 }
 
-static void ui_refresh(uint32_t now)
-{
+static void ui_refresh(uint32_t now) {
     if (now - ui_at < 500u)
         return;
     ui_at = now;
     char line[24];
 #if BSP_MB_MULTI_SLAVE
-    snprintf(line, sizeof(line), "SLAVE 1-4 %lu",
-             (unsigned long)MbPort_GetBaud());
+    snprintf(line, sizeof(line), "SLAVE 1-4 %lu", (unsigned long)MbPort_GetBaud());
 #else
-    snprintf(line, sizeof(line), "SLAVE %02X %lu",
-             (unsigned)dev_ptr->unit_id, (unsigned long)MbPort_GetBaud());
+    snprintf(line, sizeof(line), "SLAVE %02X %lu", (unsigned)dev_ptr->unit_id,
+             (unsigned long)MbPort_GetBaud());
 #endif
     show_line(0, line);
-    snprintf(line, sizeof(line), "REQ %lu",
-             (unsigned long)g_mb_stats.requests);
+    snprintf(line, sizeof(line), "REQ %lu", (unsigned long)g_mb_stats.requests);
     show_line(16, line);
-    snprintf(line, sizeof(line), "RSP %lu ERR %lu",
-             (unsigned long)g_mb_stats.responses,
+    snprintf(line, sizeof(line), "RSP %lu ERR %lu", (unsigned long)g_mb_stats.responses,
              (unsigned long)g_mb_stats.errors);
     show_line(32, line);
 #if BSP_MB_MULTI_SLAVE
-    snprintf(line, sizeof(line), "CMD %lu SLT3 %lu",
-             (unsigned long)router.cmd_count,
+    snprintf(line, sizeof(line), "CMD %lu SLT3 %lu", (unsigned long)router.cmd_count,
              (unsigned long)router.silent_count[2]);
 #else
-    snprintf(line, sizeof(line), "CRC %lu UE %lu",
-             (unsigned long)g_mb_stats.crc_errors,
+    snprintf(line, sizeof(line), "CRC %lu UE %lu", (unsigned long)g_mb_stats.crc_errors,
              (unsigned long)g_mb_stats.uart_errors);
 #endif
     show_line(48, line);
 }
 #endif /* BSP_MODBUS_SLAVE_UI */
 
-void MbApp_Init(void)
-{
+void MbApp_Init(void) {
     MbStats_Reset();
     MbWdg_PublishResetStats();
 
 #if !BSP_MB_MULTI_SLAVE
     uint8_t boot_unit = (uint8_t)BSP_MODBUS_UNIT_ID;
     uint32_t boot_baud = (uint32_t)BSP_MODBUS_BAUD;
-    
 
     /* Factory recovery: hold KEY1 during reset. Done before the IWDG starts
      * and before the port is configured, so a wrong saved baud can never lock
@@ -269,15 +251,15 @@ void MbApp_Init(void)
     samples = 0u;
     MbPort_Init();
     if (boot_baud != MbPort_GetBaud() && !MbPort_SetBaud(boot_baud)) {
-        boot_baud = MbPort_GetBaud();   /* keep the compiled default */
+        boot_baud = MbPort_GetBaud(); /* keep the compiled default */
         boot_unit = dev.unit_id;
     }
     Mb_SetUnit(&dev, boot_unit);
     dev.cfg_baud = boot_baud;
     dev.holding[MB_HR_CFG_BAUD] = MB_HR_BAUD_CODE(boot_baud);
     dev.cfg_rst_cause = (uint16_t)g_mb_reset.flags;
-    MbParam_Init(&param, boot_unit, boot_baud, MB_PARAM_TRIAL_MS_DEFAULT,
-                 param_apply, param_persist, NULL);
+    MbParam_Init(&param, boot_unit, boot_baud, MB_PARAM_TRIAL_MS_DEFAULT, param_apply,
+                 param_persist, NULL);
 #else
     MbRouter_Init(&router, router_units);
     MbRouter_DefaultConfig(&g_mbrtr_cfg);
@@ -313,8 +295,7 @@ void MbApp_Init(void)
 #endif
 }
 
-void MbApp_Poll(void)
-{
+void MbApp_Poll(void) {
     uint32_t now = GetTick_ms();
     size_t n, reply = 0u;
     uint8_t old_coils;

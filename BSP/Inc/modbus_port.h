@@ -18,13 +18,13 @@ void MbPort_Init(void);
 int MbPort_SetBaud(uint32_t baud);
 uint32_t MbPort_GetBaud(void);
 void MbPort_GetTiming(uint32_t *t15_us, uint32_t *t35_us); /* current thresholds */
-uint32_t MbPort_NowUs(void);   /* DWT cycle counter / 72 */
+uint32_t MbPort_NowUs(void);                               /* DWT cycle counter / 72 */
 size_t MbPort_Receive(uint8_t frame[MB_RTU_MAX_ADU]);
-void MbPort_FlushRx(void);   /* master: drop stale/late bytes before a new TX */
-int MbPort_Send(const uint8_t *frame, size_t len);       /* synchronous wrapper */
-int MbPort_SendAsync(const uint8_t *frame, size_t len);  /* non-blocking start */
+void MbPort_FlushRx(void); /* master: drop stale/late bytes before a new TX */
+int MbPort_Send(const uint8_t *frame, size_t len);      /* synchronous wrapper */
+int MbPort_SendAsync(const uint8_t *frame, size_t len); /* non-blocking start */
 int MbPort_TxBusy(void);
-int MbPort_RxIdle(void);   /* no partial frame and no queued frame */
+int MbPort_RxIdle(void); /* no partial frame and no queued frame */
 uint32_t MbPort_TakeErrors(void);
 void MbPort_UartIrq(void);
 void MbPort_TimerIrq(void);

@@ -14,14 +14,18 @@
 /* ================================================================================== */
 
 /* SSD1306 7 位从机地址（底层发送时左移一位得到 0x78） */
-#define OLED_I2C_DEV_ADDR       0x3C
+/** @brief OLED_I2C_DEV_ADDR. */
+#define OLED_I2C_DEV_ADDR 0x3C
 
 /* SSD1306 控制字节：Co=0, D/C#=0 命令 / D/C#=1 数据 */
-#define OLED_CTRL_CMD           0x00
-#define OLED_CTRL_DATA          0x40
+/** @brief OLED_CTRL_CMD. */
+#define OLED_CTRL_CMD 0x00
+/** @brief OLED_CTRL_DATA. */
+#define OLED_CTRL_DATA 0x40
 
 /* 最大一帧：1 字节控制 + 128 字节数据 */
-#define OLED_PORT_BUF_SIZE      129U
+/** @brief OLED_PORT_BUF_SIZE. */
+#define OLED_PORT_BUF_SIZE 129U
 
 /* ================================================================================== */
 /* 内部变量                                                           */
@@ -32,7 +36,7 @@ static const uint8_t s_oled_owner_tag;
 
 /** @brief OLED 使用的事务配置：与 AT24xx 共用速率与 7 位地址 */
 static const i2c_bus_config_t s_oled_cfg = {
-    .clock_hz  = BSP_I2C_CLK_SPEED,
+    .clock_hz = BSP_I2C_CLK_SPEED,
     .addr_mode = I2C_BUS_ADDR_7BIT,
 };
 
@@ -42,8 +46,7 @@ static uint8_t s_buf[OLED_PORT_BUF_SIZE];
 /* 移植接口实现                                                       */
 /* ================================================================================== */
 
-void OLED_PortInit(void)
-{
+void OLED_PortInit(void) {
     /* 与 AT24xx 共用同一条总线，首次调用时由 bsp_i2c.c 完成初始化 */
     (void)BSP_I2C1_GetBus();
 }
@@ -51,10 +54,11 @@ void OLED_PortInit(void)
 /**
  * @brief 发送一帧：控制字节 + 数据
  * @param ctrl 控制字节（0x00 命令 / 0x40 数据）
+ * @param[in] data 待发送数据
+ * @param[in] len 数据长度
  * @return OLED_PORT_OK 成功，OLED_PORT_ERROR 失败
  */
-static OLED_PortResult OLED_PortSend(uint8_t ctrl, const uint8_t *data, uint16_t len)
-{
+static OLED_PortResult OLED_PortSend(uint8_t ctrl, const uint8_t *data, uint16_t len) {
     i2c_bus_msg_t msg;
     i2c_bus_t *bus;
     int ret;
@@ -76,13 +80,13 @@ static OLED_PortResult OLED_PortSend(uint8_t ctrl, const uint8_t *data, uint16_t
         return OLED_PORT_ERROR;
     }
 
-    msg.dev_addr      = OLED_I2C_DEV_ADDR;
-    msg.mem_addr      = 0U;
+    msg.dev_addr = OLED_I2C_DEV_ADDR;
+    msg.mem_addr = 0U;
     msg.mem_addr_size = 0U;
-    msg.mode          = I2C_BUS_XFER_STREAM;
-    msg.tx            = s_buf;
-    msg.rx            = NULL;
-    msg.len           = (uint16_t)(len + 1U);
+    msg.mode = I2C_BUS_XFER_STREAM;
+    msg.tx = s_buf;
+    msg.rx = NULL;
+    msg.len = (uint16_t)(len + 1U);
 
     ret = i2c_bus_transfer(bus, &s_oled_owner_tag, &msg);
     (void)i2c_bus_release(bus, &s_oled_owner_tag);
@@ -90,12 +94,10 @@ static OLED_PortResult OLED_PortSend(uint8_t ctrl, const uint8_t *data, uint16_t
     return (ret == I2C_BUS_OK) ? OLED_PORT_OK : OLED_PORT_ERROR;
 }
 
-OLED_PortResult OLED_PortWriteCmd(uint8_t cmd)
-{
+OLED_PortResult OLED_PortWriteCmd(uint8_t cmd) {
     return OLED_PortSend(OLED_CTRL_CMD, &cmd, 1);
 }
 
-OLED_PortResult OLED_PortWriteData(const uint8_t *data, uint16_t len)
-{
+OLED_PortResult OLED_PortWriteData(const uint8_t *data, uint16_t len) {
     return OLED_PortSend(OLED_CTRL_DATA, data, len);
 }

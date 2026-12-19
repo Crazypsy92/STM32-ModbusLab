@@ -3,19 +3,13 @@
 #include <string.h>
 
 static const uint32_t backoff_ladder[MB_SCHED_BACKOFF_STEPS] = {
-    MB_SCHED_BACKOFF_0_MS,
-    MB_SCHED_BACKOFF_1_MS,
-    MB_SCHED_BACKOFF_2_MS,
-    MB_SCHED_BACKOFF_3_MS
-};
+    MB_SCHED_BACKOFF_0_MS, MB_SCHED_BACKOFF_1_MS, MB_SCHED_BACKOFF_2_MS, MB_SCHED_BACKOFF_3_MS};
 
-static int time_reached(uint32_t now, uint32_t due)
-{
+static int time_reached(uint32_t now, uint32_t due) {
     return (int32_t)(now - due) >= 0;
 }
 
-static MbSchedNode *node_find(MbSched *s, uint8_t unit)
-{
+static MbSchedNode *node_find(MbSched *s, uint8_t unit) {
     for (uint8_t i = 0u; i < s->node_count; ++i) {
         if (s->nodes[i].unit == unit)
             return &s->nodes[i];
@@ -23,8 +17,7 @@ static MbSchedNode *node_find(MbSched *s, uint8_t unit)
     return NULL;
 }
 
-static const MbSchedNode *node_find_const(const MbSched *s, uint8_t unit)
-{
+static const MbSchedNode *node_find_const(const MbSched *s, uint8_t unit) {
     for (uint8_t i = 0u; i < s->node_count; ++i) {
         if (s->nodes[i].unit == unit)
             return &s->nodes[i];
@@ -32,16 +25,14 @@ static const MbSchedNode *node_find_const(const MbSched *s, uint8_t unit)
     return NULL;
 }
 
-static int poll_due(const MbSched *s, const MbSchedPoll *p, uint32_t now)
-{
+static int poll_due(const MbSched *s, const MbSchedPoll *p, uint32_t now) {
     const MbSchedNode *n = node_find_const(s, p->unit);
     if (n != NULL && n->state == MB_NODE_OFFLINE && s->backoff_enabled)
         return time_reached(now, n->next_due_ms);
     return time_reached(now, p->next_due_ms);
 }
 
-static int any_poll_due(const MbSched *s, uint32_t now)
-{
+static int any_poll_due(const MbSched *s, uint32_t now) {
     for (uint8_t i = 0u; i < s->poll_count; ++i) {
         if (poll_due(s, &s->polls[i], now))
             return 1;
@@ -49,8 +40,7 @@ static int any_poll_due(const MbSched *s, uint32_t now)
     return 0;
 }
 
-static void node_link_ok(MbSched *s, MbSchedNode *n, uint32_t now, int probe)
-{
+static void node_link_ok(const MbSched *s, MbSchedNode *n, uint32_t now, int probe) {
     if (n == NULL)
         return;
     n->consecutive_fail = 0u;
@@ -64,8 +54,7 @@ static void node_link_ok(MbSched *s, MbSchedNode *n, uint32_t now, int probe)
     }
 }
 
-static void node_link_fail(MbSchedNode *n, uint32_t now, int probe)
-{
+static void node_link_fail(MbSchedNode *n, uint32_t now, int probe) {
     if (n == NULL)
         return;
     n->fail++;
@@ -88,8 +77,7 @@ static void node_link_fail(MbSchedNode *n, uint32_t now, int probe)
     }
 }
 
-static void complete_poll(MbSched *s, uint32_t now, uint8_t result)
-{
+static void complete_poll(MbSched *s, uint32_t now, uint8_t result) {
     MbSchedPoll *p = &s->polls[s->current_poll];
     MbSchedNode *n = node_find(s, p->unit);
     int alive = (result == MB_MRES_OK || result == MB_MRES_EXCEPTION);
@@ -120,9 +108,7 @@ static void complete_poll(MbSched *s, uint32_t now, uint8_t result)
     node_link_fail(n, now, s->current_probe);
 }
 
-static void complete_write(MbSched *s, uint32_t now, uint8_t result,
-                           const MbSchedWrite *w)
-{
+static void complete_write(MbSched *s, uint32_t now, uint8_t result, const MbSchedWrite *w) {
     uint32_t latency = now - w->enqueue_ms;
     MbSchedNode *n = node_find(s, w->unit);
 
@@ -151,16 +137,14 @@ static void complete_write(MbSched *s, uint32_t now, uint8_t result,
     }
 }
 
-static int start_poll(MbSched *s, uint8_t index, uint32_t now)
-{
-    MbSchedPoll *p = &s->polls[index];
-    MbSchedNode *n = node_find(s, p->unit);
+static int start_poll(MbSched *s, uint8_t index, uint32_t now) {
+    const MbSchedPoll *p = &s->polls[index];
+    const MbSchedNode *n = node_find(s, p->unit);
 
     s->running = 1u;
     s->current = MB_SCHED_CUR_POLL;
     s->current_poll = index;
-    s->current_probe = (uint8_t)(n != NULL && n->state == MB_NODE_OFFLINE &&
-                                 s->backoff_enabled);
+    s->current_probe = (uint8_t)(n != NULL && n->state == MB_NODE_OFFLINE && s->backoff_enabled);
     if (s->current_probe)
         g_mb_stats.sched_probe_attempts++;
 
@@ -173,8 +157,7 @@ static int start_poll(MbSched *s, uint8_t index, uint32_t now)
     return 1;
 }
 
-static int start_write(MbSched *s, uint32_t now)
-{
+static int start_write(MbSched *s, uint32_t now) {
     MbSchedWrite w = s->writes[s->wr_head];
     int accepted = 0;
 
@@ -188,21 +171,18 @@ static int start_write(MbSched *s, uint32_t now)
     s->current_enqueue_ms = w.enqueue_ms;
 
     switch (w.fc) {
-    case MB_FC_WRITE_COIL:
-        accepted = MbMaster_WriteCoil(s->master, w.unit, w.addr,
-                                      w.values[0] != 0u);
-        break;
-    case MB_FC_WRITE_REGISTER:
-        accepted = MbMaster_WriteRegister(s->master, w.unit, w.addr,
-                                          w.values[0]);
-        break;
-    case MB_FC_WRITE_REGISTERS:
-        accepted = MbMaster_WriteRegisters(s->master, w.unit, w.addr, w.qty,
-                                           w.values);
-        break;
-    default:
-        accepted = 0;
-        break;
+        case MB_FC_WRITE_COIL:
+            accepted = MbMaster_WriteCoil(s->master, w.unit, w.addr, w.values[0] != 0u);
+            break;
+        case MB_FC_WRITE_REGISTER:
+            accepted = MbMaster_WriteRegister(s->master, w.unit, w.addr, w.values[0]);
+            break;
+        case MB_FC_WRITE_REGISTERS:
+            accepted = MbMaster_WriteRegisters(s->master, w.unit, w.addr, w.qty, w.values);
+            break;
+        default:
+            accepted = 0;
+            break;
     }
 
     if (!accepted) {
@@ -213,8 +193,7 @@ static int start_write(MbSched *s, uint32_t now)
     return 1;
 }
 
-static int start_next(MbSched *s, uint32_t now)
-{
+static int start_next(MbSched *s, uint32_t now) {
     if (!time_reached(now, s->next_start_ms))
         return 0;
 
@@ -236,9 +215,8 @@ static int start_next(MbSched *s, uint32_t now)
     return 0;
 }
 
-void MbSched_Init(MbSched *s, MbMaster *master, const MbTransport *transport,
-                  void *ctx, uint32_t now_ms)
-{
+void MbSched_Init(MbSched *s, MbMaster *master, const MbTransport *transport, void *ctx,
+                  uint32_t now_ms) {
     if (s == NULL)
         return;
     memset(s, 0, sizeof(*s));
@@ -253,36 +231,31 @@ void MbSched_Init(MbSched *s, MbMaster *master, const MbTransport *transport,
     s->last_activity_ms = now_ms;
 }
 
-void MbSched_SetPollPeriod(MbSched *s, uint32_t period_ms)
-{
+void MbSched_SetPollPeriod(MbSched *s, uint32_t period_ms) {
     if (s != NULL && period_ms != 0u)
         s->poll_period_ms = period_ms;
 }
 
-void MbSched_SetFrameGap(MbSched *s, uint32_t gap_ms)
-{
+void MbSched_SetFrameGap(MbSched *s, uint32_t gap_ms) {
     if (s != NULL)
         s->frame_gap_ms = gap_ms;
 }
 
-void MbSched_SetBackoffEnabled(MbSched *s, int enabled)
-{
+void MbSched_SetBackoffEnabled(MbSched *s, int enabled) {
     if (s != NULL)
         s->backoff_enabled = (uint8_t)(enabled ? 1u : 0u);
 }
 
-void MbSched_SetEnabled(MbSched *s, int enabled)
-{
+void MbSched_SetEnabled(MbSched *s, int enabled) {
     if (s != NULL)
         s->enabled = (uint8_t)(enabled ? 1u : 0u);
 }
 
-int MbSched_AddNode(MbSched *s, uint8_t unit, uint32_t now_ms)
-{
+int MbSched_AddNode(MbSched *s, uint8_t unit, uint32_t now_ms) {
     if (s == NULL || unit == 0u || unit > 247u)
         return 0;
     if (node_find(s, unit) != NULL)
-        return 1;                       /* idempotent registration */
+        return 1; /* idempotent registration */
     if (s->node_count >= MB_SCHED_MAX_NODES)
         return 0;
     MbSchedNode *n = &s->nodes[s->node_count++];
@@ -293,11 +266,10 @@ int MbSched_AddNode(MbSched *s, uint8_t unit, uint32_t now_ms)
     return 1;
 }
 
-int MbSched_AddPoll(MbSched *s, uint8_t unit, uint8_t fc, uint16_t addr,
-                    uint16_t qty, uint32_t now_ms)
-{
-    if (s == NULL || fc < MB_FC_READ_COILS || fc > MB_FC_READ_INPUT ||
-        qty == 0u || node_find(s, unit) == NULL)
+int MbSched_AddPoll(MbSched *s, uint8_t unit, uint8_t fc, uint16_t addr, uint16_t qty,
+                    uint32_t now_ms) {
+    if (s == NULL || fc < MB_FC_READ_COILS || fc > MB_FC_READ_INPUT || qty == 0u ||
+        node_find(s, unit) == NULL)
         return 0;
     if (s->poll_count >= MB_SCHED_MAX_POLLS)
         return 0;
@@ -310,9 +282,8 @@ int MbSched_AddPoll(MbSched *s, uint8_t unit, uint8_t fc, uint16_t addr,
     return 1;
 }
 
-int MbSched_PostWrite(MbSched *s, uint8_t unit, uint8_t fc, uint16_t addr,
-                      uint16_t qty, const uint16_t *values, uint32_t now_ms)
-{
+int MbSched_PostWrite(MbSched *s, uint8_t unit, uint8_t fc, uint16_t addr, uint16_t qty,
+                      const uint16_t *values, uint32_t now_ms) {
     if (s == NULL || unit > 247u || values == NULL)
         return 0;
     if (fc == MB_FC_WRITE_COIL || fc == MB_FC_WRITE_REGISTER) {
@@ -344,15 +315,13 @@ int MbSched_PostWrite(MbSched *s, uint8_t unit, uint8_t fc, uint16_t addr,
     return 1;
 }
 
-int MbSched_Poll(MbSched *s, uint32_t now_ms)
-{
+int MbSched_Poll(MbSched *s, uint32_t now_ms) {
     int completed = 0;
 
     if (s == NULL || s->master == NULL || s->transport == NULL)
         return 0;
 
-    for (unsigned guard = 0u;
-         guard < (unsigned)(MB_SCHED_MAX_POLLS + MB_SCHED_MAX_WRITES + 2u);
+    for (unsigned guard = 0u; guard < (unsigned)(MB_SCHED_MAX_POLLS + MB_SCHED_MAX_WRITES + 2u);
          ++guard) {
         if (s->running) {
             if (!MbMaster_Poll(s->master, s->transport, s->ctx))
@@ -389,35 +358,29 @@ int MbSched_Poll(MbSched *s, uint32_t now_ms)
     return completed;
 }
 
-int MbSched_Busy(const MbSched *s)
-{
+int MbSched_Busy(const MbSched *s) {
     return s != NULL && s->running;
 }
 
-int MbSched_PendingWrites(const MbSched *s)
-{
+int MbSched_PendingWrites(const MbSched *s) {
     return s == NULL ? 0 : (int)s->write_count;
 }
 
-const MbSchedNode *MbSched_Node(const MbSched *s, uint8_t unit)
-{
+const MbSchedNode *MbSched_Node(const MbSched *s, uint8_t unit) {
     return s == NULL ? NULL : node_find_const(s, unit);
 }
 
-uint32_t MbSched_NodeOk(const MbSched *s, uint8_t unit)
-{
+uint32_t MbSched_NodeOk(const MbSched *s, uint8_t unit) {
     const MbSchedNode *n = MbSched_Node(s, unit);
     return n == NULL ? 0u : n->ok;
 }
 
-uint32_t MbSched_NodeFail(const MbSched *s, uint8_t unit)
-{
+uint32_t MbSched_NodeFail(const MbSched *s, uint8_t unit) {
     const MbSchedNode *n = MbSched_Node(s, unit);
     return n == NULL ? 0u : n->fail;
 }
 
-void MbSched_ForceNodeOnline(MbSched *s, uint8_t unit, uint32_t now_ms)
-{
+void MbSched_ForceNodeOnline(MbSched *s, uint8_t unit, uint32_t now_ms) {
     if (s == NULL)
         return;
     MbSchedNode *n = node_find(s, unit);

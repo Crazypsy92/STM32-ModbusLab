@@ -17,30 +17,29 @@
 /* 超时预算（微秒，基于 72MHz DWT 周期计数，与 CPU 主频无关）                          */
 /* ================================================================================== */
 
-#define I2C_FLAG_TIMEOUT_US      5000U    /**< 单标志等待（SB/ADDR/TXE/BTF/RXNE） */
-#define I2C_IDLE_TIMEOUT_US      50000U   /**< 等待总线 BUSY 清零 */
-#define I2C_UNSTUCK_DELAY_US     5U       /**< 9 时钟恢复时的半周期 */
+#define I2C_FLAG_TIMEOUT_US  5000U  /**< 单标志等待（SB/ADDR/TXE/BTF/RXNE） */
+#define I2C_IDLE_TIMEOUT_US  50000U /**< 等待总线 BUSY 清零 */
+#define I2C_UNSTUCK_DELAY_US 5U     /**< 9 时钟恢复时的半周期 */
 
+/** @brief Operation.
+ */
 extern uint32_t SystemCoreClock;
 
 /* ================================================================================== */
 /* 时间与 DWT                                                         */
 /* ================================================================================== */
 
-static inline uint32_t ll_cycles(void)
-{
+static inline uint32_t ll_cycles(void) {
     return DWT->CYCCNT;
 }
 
 /** @brief 距 start 是否已超过 us 微秒（无符号差值自动处理回绕） */
-static inline int ll_timeout_expired(uint32_t start, uint32_t us)
-{
+static inline int ll_timeout_expired(uint32_t start, uint32_t us) {
     return ((ll_cycles() - start) > (us * (SystemCoreClock / 1000000U))) ? 1 : 0;
 }
 
 /** @brief 确保 DWT 周期计数器已启动（Timebase_Init 之前调用也不会死等） */
-static void ll_dwt_enable(void)
-{
+static void ll_dwt_enable(void) {
     if ((DWT->CTRL & DWT_CTRL_CYCCNTENA_Msk) == 0U) {
         CoreDebug->DEMCR |= CoreDebug_DEMCR_TRCENA_Msk;
         DWT->CYCCNT = 0U;
@@ -52,8 +51,7 @@ static void ll_dwt_enable(void)
 /* 时钟与 GPIO 辅助                                                   */
 /* ================================================================================== */
 
-static void gpio_clock_enable(GPIO_TypeDef *port)
-{
+static void gpio_clock_enable(const GPIO_TypeDef *port) {
     if (port == GPIOA) {
         LL_APB2_GRP1_EnableClock(LL_APB2_GRP1_PERIPH_GPIOA);
     } else if (port == GPIOB) {
@@ -63,8 +61,7 @@ static void gpio_clock_enable(GPIO_TypeDef *port)
     }
 }
 
-static void i2c_clock_enable(I2C_TypeDef *periph)
-{
+static void i2c_clock_enable(const I2C_TypeDef *periph) {
     if (periph == I2C1) {
         LL_APB1_GRP1_EnableClock(LL_APB1_GRP1_PERIPH_I2C1);
     } else if (periph == I2C2) {
@@ -73,14 +70,13 @@ static void i2c_clock_enable(I2C_TypeDef *periph)
 }
 
 /** @brief 开漏输出（软件 I2C / 硬件解死锁阶段） */
-static void gpio_init_open_drain(const i2c_stm32_ll_hw_t *hw)
-{
+static void gpio_init_open_drain(const i2c_stm32_ll_hw_t *hw) {
     LL_GPIO_InitTypeDef gpio = {0};
 
-    gpio.Mode       = LL_GPIO_MODE_OUTPUT;
-    gpio.Speed      = LL_GPIO_SPEED_FREQ_HIGH;
+    gpio.Mode = LL_GPIO_MODE_OUTPUT;
+    gpio.Speed = LL_GPIO_SPEED_FREQ_HIGH;
     gpio.OutputType = LL_GPIO_OUTPUT_OPENDRAIN;
-    gpio.Pull       = LL_GPIO_PULL_UP;
+    gpio.Pull = LL_GPIO_PULL_UP;
 
     gpio.Pin = hw->scl_pin;
     LL_GPIO_Init(hw->scl_port, &gpio);
@@ -92,14 +88,13 @@ static void gpio_init_open_drain(const i2c_stm32_ll_hw_t *hw)
 }
 
 /** @brief 复用开漏（硬件 I2C） */
-static void gpio_init_alternate_od(const i2c_stm32_ll_hw_t *hw)
-{
+static void gpio_init_alternate_od(const i2c_stm32_ll_hw_t *hw) {
     LL_GPIO_InitTypeDef gpio = {0};
 
-    gpio.Mode       = LL_GPIO_MODE_ALTERNATE;
-    gpio.Speed      = LL_GPIO_SPEED_FREQ_HIGH;
+    gpio.Mode = LL_GPIO_MODE_ALTERNATE;
+    gpio.Speed = LL_GPIO_SPEED_FREQ_HIGH;
     gpio.OutputType = LL_GPIO_OUTPUT_OPENDRAIN;
-    gpio.Pull       = LL_GPIO_PULL_UP;
+    gpio.Pull = LL_GPIO_PULL_UP;
 
     gpio.Pin = hw->scl_pin;
     LL_GPIO_Init(hw->scl_port, &gpio);
@@ -111,8 +106,7 @@ static void gpio_init_alternate_od(const i2c_stm32_ll_hw_t *hw)
  * @brief 9 个时钟 + STOP，解救被从机拉死的总线
  * @note  调用前引脚必须已配置为开漏输出
  */
-static void gpio_bus_unstick(const i2c_stm32_ll_hw_t *hw)
-{
+static void gpio_bus_unstick(const i2c_stm32_ll_hw_t *hw) {
     uint32_t i;
 
     /* 释放 SDA，让从机有机会把数据线放开 */
@@ -139,13 +133,11 @@ static void gpio_bus_unstick(const i2c_stm32_ll_hw_t *hw)
 /* 软件模拟 I2C                                                       */
 /* ================================================================================== */
 
-static void sw_delay(const i2c_stm32_ll_t *ll)
-{
+static void sw_delay(const i2c_stm32_ll_t *ll) {
     Delay_us(ll->sw_half_us);
 }
 
-static void sw_scl(i2c_stm32_ll_t *ll, uint8_t level)
-{
+static void sw_scl(i2c_stm32_ll_t *ll, uint8_t level) {
     if (level) {
         uint32_t start;
 
@@ -167,8 +159,7 @@ static void sw_scl(i2c_stm32_ll_t *ll, uint8_t level)
     sw_delay(ll);
 }
 
-static void sw_sda(i2c_stm32_ll_t *ll, uint8_t level)
-{
+static void sw_sda(i2c_stm32_ll_t *ll, uint8_t level) {
     if (level) {
         LL_GPIO_SetOutputPin(ll->hw->sda_port, ll->hw->sda_pin);
     } else {
@@ -177,28 +168,24 @@ static void sw_sda(i2c_stm32_ll_t *ll, uint8_t level)
     sw_delay(ll);
 }
 
-static uint8_t sw_read_sda(const i2c_stm32_ll_t *ll)
-{
+static uint8_t sw_read_sda(const i2c_stm32_ll_t *ll) {
     return LL_GPIO_IsInputPinSet(ll->hw->sda_port, ll->hw->sda_pin) ? 1U : 0U;
 }
 
-static void sw_start(i2c_stm32_ll_t *ll)
-{
+static void sw_start(i2c_stm32_ll_t *ll) {
     sw_sda(ll, 1);
     sw_scl(ll, 1);
     sw_sda(ll, 0);
     sw_scl(ll, 0);
 }
 
-static void sw_stop(i2c_stm32_ll_t *ll)
-{
+static void sw_stop(i2c_stm32_ll_t *ll) {
     sw_sda(ll, 0);
     sw_scl(ll, 1);
     sw_sda(ll, 1);
 }
 
-static void sw_send_byte(i2c_stm32_ll_t *ll, uint8_t byte)
-{
+static void sw_send_byte(i2c_stm32_ll_t *ll, uint8_t byte) {
     uint8_t i;
 
     for (i = 0U; i < 8U; i++) {
@@ -208,12 +195,11 @@ static void sw_send_byte(i2c_stm32_ll_t *ll, uint8_t byte)
     }
 }
 
-static uint8_t sw_receive_byte(i2c_stm32_ll_t *ll)
-{
+static uint8_t sw_receive_byte(i2c_stm32_ll_t *ll) {
     uint8_t byte = 0U;
     uint8_t i;
 
-    sw_sda(ll, 1);              /* 释放 SDA，交由从机驱动 */
+    sw_sda(ll, 1); /* 释放 SDA，交由从机驱动 */
     for (i = 0U; i < 8U; i++) {
         sw_scl(ll, 1);
         if (sw_read_sda(ll)) {
@@ -225,8 +211,7 @@ static uint8_t sw_receive_byte(i2c_stm32_ll_t *ll)
 }
 
 /** @return 0 从机应答；1 从机 NACK */
-static uint8_t sw_receive_ack(i2c_stm32_ll_t *ll)
-{
+static uint8_t sw_receive_ack(i2c_stm32_ll_t *ll) {
     uint8_t nack;
 
     sw_sda(ll, 1);
@@ -236,23 +221,20 @@ static uint8_t sw_receive_ack(i2c_stm32_ll_t *ll)
     return nack;
 }
 
-static void sw_send_ack(i2c_stm32_ll_t *ll, uint8_t nack)
-{
+static void sw_send_ack(i2c_stm32_ll_t *ll, uint8_t nack) {
     sw_sda(ll, nack ? 1U : 0U);
     sw_scl(ll, 1);
     sw_scl(ll, 0);
 }
 
 /** @brief 发送从机地址字节并检查应答 */
-static int sw_send_addr(i2c_stm32_ll_t *ll, uint8_t addr_byte)
-{
+static int sw_send_addr(i2c_stm32_ll_t *ll, uint8_t addr_byte) {
     sw_send_byte(ll, addr_byte);
     return sw_receive_ack(ll) ? I2C_BUS_ERROR_NACK : I2C_BUS_OK;
 }
 
 /** @brief 发送 1/2 字节字地址 */
-static int sw_send_mem_addr(i2c_stm32_ll_t *ll, const i2c_bus_msg_t *msg)
-{
+static int sw_send_mem_addr(i2c_stm32_ll_t *ll, const i2c_bus_msg_t *msg) {
     if (msg->mem_addr_size == 2U) {
         sw_send_byte(ll, (uint8_t)(msg->mem_addr >> 8));
         if (sw_receive_ack(ll)) {
@@ -266,8 +248,7 @@ static int sw_send_mem_addr(i2c_stm32_ll_t *ll, const i2c_bus_msg_t *msg)
     return I2C_BUS_OK;
 }
 
-static int ll_transfer_sw(i2c_stm32_ll_t *ll, const i2c_bus_msg_t *msg)
-{
+static int ll_transfer_sw(i2c_stm32_ll_t *ll, const i2c_bus_msg_t *msg) {
     uint8_t addr_w = (uint8_t)(msg->dev_addr << 1);
     uint16_t i;
     int ret;
@@ -313,8 +294,7 @@ static int ll_transfer_sw(i2c_stm32_ll_t *ll, const i2c_bus_msg_t *msg)
     return I2C_BUS_OK;
 }
 
-static int ll_probe_sw(i2c_stm32_ll_t *ll, uint16_t dev_addr)
-{
+static int ll_probe_sw(i2c_stm32_ll_t *ll, uint16_t dev_addr) {
     uint8_t nack;
 
     sw_start(ll);
@@ -324,8 +304,7 @@ static int ll_probe_sw(i2c_stm32_ll_t *ll, uint16_t dev_addr)
     return nack ? I2C_BUS_ERROR_NACK : I2C_BUS_OK;
 }
 
-static void sw_recover(i2c_stm32_ll_t *ll)
-{
+static void sw_recover(const i2c_stm32_ll_t *ll) {
     gpio_bus_unstick(ll->hw);
 }
 
@@ -334,14 +313,12 @@ static void sw_recover(i2c_stm32_ll_t *ll)
 /* ================================================================================== */
 
 /** @brief 错误路径统一释放总线：清 NACK 标志并产生 STOP */
-static void hw_release(I2C_TypeDef *i2c)
-{
+static void hw_release(I2C_TypeDef *i2c) {
     LL_I2C_ClearFlag_AF(i2c);
     LL_I2C_GenerateStopCondition(i2c);
 }
 
-static int hw_wait_idle(I2C_TypeDef *i2c)
-{
+static int hw_wait_idle(I2C_TypeDef *i2c) {
     uint32_t start = ll_cycles();
 
     while (LL_I2C_IsActiveFlag_BUSY(i2c)) {
@@ -352,8 +329,7 @@ static int hw_wait_idle(I2C_TypeDef *i2c)
     return I2C_BUS_OK;
 }
 
-static int hw_wait_sb(I2C_TypeDef *i2c)
-{
+static int hw_wait_sb(I2C_TypeDef *i2c) {
     uint32_t start = ll_cycles();
 
     while (!LL_I2C_IsActiveFlag_SB(i2c)) {
@@ -365,8 +341,7 @@ static int hw_wait_sb(I2C_TypeDef *i2c)
 }
 
 /** @brief 等待 ADDR；若从机 NACK（AF 置位）返回 NACK */
-static int hw_wait_addr(I2C_TypeDef *i2c)
-{
+static int hw_wait_addr(I2C_TypeDef *i2c) {
     uint32_t start = ll_cycles();
 
     while (!LL_I2C_IsActiveFlag_ADDR(i2c)) {
@@ -380,8 +355,7 @@ static int hw_wait_addr(I2C_TypeDef *i2c)
     return I2C_BUS_OK;
 }
 
-static int hw_wait_txe(I2C_TypeDef *i2c)
-{
+static int hw_wait_txe(I2C_TypeDef *i2c) {
     uint32_t start = ll_cycles();
 
     while (!LL_I2C_IsActiveFlag_TXE(i2c)) {
@@ -395,8 +369,7 @@ static int hw_wait_txe(I2C_TypeDef *i2c)
     return I2C_BUS_OK;
 }
 
-static int hw_wait_btf(I2C_TypeDef *i2c)
-{
+static int hw_wait_btf(I2C_TypeDef *i2c) {
     uint32_t start = ll_cycles();
 
     while (!LL_I2C_IsActiveFlag_BTF(i2c)) {
@@ -410,8 +383,7 @@ static int hw_wait_btf(I2C_TypeDef *i2c)
     return I2C_BUS_OK;
 }
 
-static int hw_wait_rxne(I2C_TypeDef *i2c)
-{
+static int hw_wait_rxne(I2C_TypeDef *i2c) {
     uint32_t start = ll_cycles();
 
     while (!LL_I2C_IsActiveFlag_RXNE(i2c)) {
@@ -424,10 +396,11 @@ static int hw_wait_rxne(I2C_TypeDef *i2c)
 
 /**
  * @brief 发送 START + 地址字节
+ * @param[in,out] ll LL 后端实例
+ * @param[in] addr_byte 地址字节（含 R/W 位）
  * @param leave_addr_set 1: 不清 ADDR（读接收需保留到读函数启动时钟）
  */
-static int hw_start_addr(i2c_stm32_ll_t *ll, uint8_t addr_byte, uint8_t leave_addr_set)
-{
+static int hw_start_addr(i2c_stm32_ll_t *ll, uint8_t addr_byte, uint8_t leave_addr_set) {
     I2C_TypeDef *i2c = ll->hw->periph;
     int ret;
 
@@ -457,8 +430,7 @@ static int hw_start_addr(i2c_stm32_ll_t *ll, uint8_t addr_byte, uint8_t leave_ad
 }
 
 /** @brief 发送重复 START + 读地址，ADDR 保持置位交给读函数处理 */
-static int hw_repeated_start_read(i2c_stm32_ll_t *ll, uint8_t addr_r)
-{
+static int hw_repeated_start_read(i2c_stm32_ll_t *ll, uint8_t addr_r) {
     I2C_TypeDef *i2c = ll->hw->periph;
     int ret;
 
@@ -479,8 +451,7 @@ static int hw_repeated_start_read(i2c_stm32_ll_t *ll, uint8_t addr_r)
 }
 
 /** @brief 发送 MEM 模式字地址（1 或 2 字节） */
-static int hw_send_mem_addr(i2c_stm32_ll_t *ll, const i2c_bus_msg_t *msg)
-{
+static int hw_send_mem_addr(i2c_stm32_ll_t *ll, const i2c_bus_msg_t *msg) {
     I2C_TypeDef *i2c = ll->hw->periph;
     int ret;
 
@@ -502,8 +473,7 @@ static int hw_send_mem_addr(i2c_stm32_ll_t *ll, const i2c_bus_msg_t *msg)
     return I2C_BUS_OK;
 }
 
-static int ll_transfer_hw(i2c_stm32_ll_t *ll, const i2c_bus_msg_t *msg)
-{
+static int ll_transfer_hw(i2c_stm32_ll_t *ll, const i2c_bus_msg_t *msg) {
     I2C_TypeDef *i2c = ll->hw->periph;
     uint8_t addr_w = (uint8_t)(msg->dev_addr << 1);
     uint16_t i;
@@ -594,8 +564,7 @@ static int ll_transfer_hw(i2c_stm32_ll_t *ll, const i2c_bus_msg_t *msg)
     return I2C_BUS_OK;
 }
 
-static int ll_probe_hw(i2c_stm32_ll_t *ll, uint16_t dev_addr)
-{
+static int ll_probe_hw(i2c_stm32_ll_t *ll, uint16_t dev_addr) {
     I2C_TypeDef *i2c = ll->hw->periph;
     int ret;
 
@@ -627,8 +596,7 @@ static int ll_probe_hw(i2c_stm32_ll_t *ll, uint16_t dev_addr)
 /* 配置与恢复                                                         */
 /* ================================================================================== */
 
-static int ll_configure(i2c_bus_t *bus, const i2c_bus_config_t *cfg)
-{
+static int ll_configure(i2c_bus_t *bus, const i2c_bus_config_t *cfg) {
     i2c_stm32_ll_t *ll = (i2c_stm32_ll_t *)bus->ctx;
 
     if (ll == NULL || ll->hw == NULL || cfg == NULL) {
@@ -664,11 +632,11 @@ static int ll_configure(i2c_bus_t *bus, const i2c_bus_config_t *cfg)
 
             LL_I2C_Disable(i2c);
             LL_I2C_StructInit(&init);
-            init.PeripheralMode  = LL_I2C_MODE_I2C;
-            init.ClockSpeed      = cfg->clock_hz;
-            init.DutyCycle       = LL_I2C_DUTYCYCLE_2;
+            init.PeripheralMode = LL_I2C_MODE_I2C;
+            init.ClockSpeed = cfg->clock_hz;
+            init.DutyCycle = LL_I2C_DUTYCYCLE_2;
             init.TypeAcknowledge = LL_I2C_ACK;
-            init.OwnAddrSize     = LL_I2C_OWNADDRESS1_7BIT;
+            init.OwnAddrSize = LL_I2C_OWNADDRESS1_7BIT;
             LL_I2C_Init(i2c, &init);
             LL_I2C_Enable(i2c);
         }
@@ -687,8 +655,7 @@ static int ll_configure(i2c_bus_t *bus, const i2c_bus_config_t *cfg)
     return I2C_BUS_OK;
 }
 
-static int ll_transfer(i2c_bus_t *bus, const i2c_bus_msg_t *msg)
-{
+static int ll_transfer(i2c_bus_t *bus, const i2c_bus_msg_t *msg) {
     i2c_stm32_ll_t *ll = (i2c_stm32_ll_t *)bus->ctx;
     int ret;
 
@@ -701,8 +668,7 @@ static int ll_transfer(i2c_bus_t *bus, const i2c_bus_msg_t *msg)
     if (msg->mode != I2C_BUS_XFER_STREAM && msg->mode != I2C_BUS_XFER_MEM) {
         return I2C_BUS_ERROR_PARAM;
     }
-    if (msg->mode == I2C_BUS_XFER_MEM &&
-        msg->mem_addr_size != 1U && msg->mem_addr_size != 2U) {
+    if (msg->mode == I2C_BUS_XFER_MEM && msg->mem_addr_size != 1U && msg->mem_addr_size != 2U) {
         return I2C_BUS_ERROR_PARAM;
     }
     /* I2C 同一时刻只能一个方向，且必须有一端有数据 */
@@ -724,8 +690,7 @@ static int ll_transfer(i2c_bus_t *bus, const i2c_bus_msg_t *msg)
     return ret;
 }
 
-static int ll_probe(i2c_bus_t *bus, uint16_t dev_addr)
-{
+static int ll_probe(i2c_bus_t *bus, uint16_t dev_addr) {
     i2c_stm32_ll_t *ll = (i2c_stm32_ll_t *)bus->ctx;
     int ret;
 
@@ -743,28 +708,26 @@ static int ll_probe(i2c_bus_t *bus, uint16_t dev_addr)
     return ret;
 }
 
-static int ll_in_isr(i2c_bus_t *bus)
-{
+static int ll_in_isr(i2c_bus_t *bus) {
     (void)bus;
     return (__get_IPSR() != 0U) ? 1 : 0;
 }
 
 static const i2c_bus_ops_t s_i2c_ll_ops = {
     .configure = ll_configure,
-    .transfer  = ll_transfer,
+    .transfer = ll_transfer,
     /* 本后端只有轮询实现，暂不提供异步（DMA/中断）路径；
        接入 DMA 时在此填充 transfer_async，并在 TC 中断调用 i2c_bus_async_finish() */
     .transfer_async = NULL,
-    .probe     = ll_probe,
-    .in_isr    = ll_in_isr,
+    .probe = ll_probe,
+    .in_isr = ll_in_isr,
 };
 
 /* ================================================================================== */
 /* 对外接口                                                           */
 /* ================================================================================== */
 
-void i2c_stm32_ll_init(i2c_stm32_ll_t *ll, const i2c_stm32_ll_hw_t *hw)
-{
+void i2c_stm32_ll_init(i2c_stm32_ll_t *ll, const i2c_stm32_ll_hw_t *hw) {
     if (ll == NULL || hw == NULL) {
         return;
     }
@@ -799,11 +762,11 @@ void i2c_stm32_ll_init(i2c_stm32_ll_t *ll, const i2c_stm32_ll_hw_t *hw)
 
             LL_I2C_Disable(hw->periph);
             LL_I2C_StructInit(&init);
-            init.PeripheralMode  = LL_I2C_MODE_I2C;
-            init.ClockSpeed      = 100000U;     /* 默认 100k，首次 acquire 时按配置切换 */
-            init.DutyCycle       = LL_I2C_DUTYCYCLE_2;
+            init.PeripheralMode = LL_I2C_MODE_I2C;
+            init.ClockSpeed = 100000U; /* 默认 100k，首次 acquire 时按配置切换 */
+            init.DutyCycle = LL_I2C_DUTYCYCLE_2;
             init.TypeAcknowledge = LL_I2C_ACK;
-            init.OwnAddrSize     = LL_I2C_OWNADDRESS1_7BIT;
+            init.OwnAddrSize = LL_I2C_OWNADDRESS1_7BIT;
             LL_I2C_Init(hw->periph, &init);
             LL_I2C_Enable(hw->periph);
         }
@@ -818,13 +781,11 @@ void i2c_stm32_ll_init(i2c_stm32_ll_t *ll, const i2c_stm32_ll_hw_t *hw)
     ll->last_error = I2C_BUS_OK;
 }
 
-i2c_bus_t *i2c_stm32_ll_bus(i2c_stm32_ll_t *ll)
-{
+i2c_bus_t *i2c_stm32_ll_bus(i2c_stm32_ll_t *ll) {
     return (ll == NULL) ? NULL : &ll->bus;
 }
 
-int i2c_stm32_ll_recover(i2c_stm32_ll_t *ll)
-{
+int i2c_stm32_ll_recover(i2c_stm32_ll_t *ll) {
     if (ll == NULL || ll->hw == NULL) {
         return I2C_BUS_ERROR_PARAM;
     }
@@ -849,11 +810,11 @@ int i2c_stm32_ll_recover(i2c_stm32_ll_t *ll)
             LL_I2C_InitTypeDef init = {0};
 
             LL_I2C_StructInit(&init);
-            init.PeripheralMode  = LL_I2C_MODE_I2C;
-            init.ClockSpeed      = (ll->current.clock_hz > 0U) ? ll->current.clock_hz : 100000U;
-            init.DutyCycle       = LL_I2C_DUTYCYCLE_2;
+            init.PeripheralMode = LL_I2C_MODE_I2C;
+            init.ClockSpeed = (ll->current.clock_hz > 0U) ? ll->current.clock_hz : 100000U;
+            init.DutyCycle = LL_I2C_DUTYCYCLE_2;
             init.TypeAcknowledge = LL_I2C_ACK;
-            init.OwnAddrSize     = LL_I2C_OWNADDRESS1_7BIT;
+            init.OwnAddrSize = LL_I2C_OWNADDRESS1_7BIT;
             LL_I2C_Init(i2c, &init);
             LL_I2C_Enable(i2c);
         }
@@ -877,18 +838,15 @@ int i2c_stm32_ll_recover(i2c_stm32_ll_t *ll)
     return I2C_BUS_OK;
 }
 
-uint32_t i2c_stm32_ll_get_recover_count(const i2c_stm32_ll_t *ll)
-{
+uint32_t i2c_stm32_ll_get_recover_count(const i2c_stm32_ll_t *ll) {
     return (ll == NULL) ? 0U : ll->recover_count;
 }
 
-int32_t i2c_stm32_ll_get_last_error(const i2c_stm32_ll_t *ll)
-{
+int32_t i2c_stm32_ll_get_last_error(const i2c_stm32_ll_t *ll) {
     return (ll == NULL) ? 0 : ll->last_error;
 }
 
-void i2c_stm32_ll_clear_error(i2c_stm32_ll_t *ll)
-{
+void i2c_stm32_ll_clear_error(i2c_stm32_ll_t *ll) {
     if (ll != NULL) {
         ll->last_error = I2C_BUS_OK;
     }

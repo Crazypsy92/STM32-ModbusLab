@@ -22,7 +22,7 @@
  * @note   1: 启用（需同时定义 huart_debug 并完成 USART 初始化）
  *         0: 禁用（默认，工程当前未接入串口）
  */
-#define ENABLE_PRINTF_REDIRECT   0
+#define ENABLE_PRINTF_REDIRECT 0
 
 /**
  * @brief  调试串口外设
@@ -70,8 +70,10 @@ void Delay_ms(uint32_t ms);
 uint32_t GetTick_ms(void);
 
 /* 兼容旧代码中的 delay_us()/delay_ms() 写法 */
-#define delay_us(us)    Delay_us(us)
-#define delay_ms(ms)    Delay_ms(ms)
+/** @brief delay_us(us). */
+#define delay_us(us) Delay_us(us)
+/** @brief delay_ms(ms). */
+#define delay_ms(ms) Delay_ms(ms)
 
 /* ================================================================================== */
 /* printf 重定向                                                      */

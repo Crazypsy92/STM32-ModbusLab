@@ -12,9 +12,9 @@
  * so the few registers used are accessed directly. The frame engine itself is
  * the previously verified one; only the peripheral instance, the APB clock and
  * the removal of the DE pin are new. */
-#define UART_ERRORS (USART_SR_PE | USART_SR_FE | USART_SR_NE | USART_SR_ORE)
+#define UART_ERRORS   (USART_SR_PE | USART_SR_FE | USART_SR_NE | USART_SR_ORE)
 #define CYCLES_PER_US 72u
-#define APB1_HZ 36000000u
+#define APB1_HZ       36000000u
 
 static volatile uint8_t rx[MB_RTU_MAX_ADU], ready[MB_RTU_MAX_ADU];
 static volatile uint16_t rx_len, ready_len;
@@ -28,16 +28,14 @@ static uint8_t tx_buf[MB_RTU_MAX_ADU];
 static volatile uint16_t tx_len, tx_pos;
 static volatile uint8_t tx_active;
 
-static void timing_set(uint32_t baud)
-{
+static void timing_set(uint32_t baud) {
     uint32_t t15, t35;
     Mb_TimingForBaud(baud, &t15, &t35);
     s_t15_us = t15;
     s_t35_us = t35;
 }
 
-static void hw_config(uint32_t baud)
-{
+static void hw_config(uint32_t baud) {
     USART2->CR1 = 0u;
     USART2->CR2 = 0u;
     USART2->CR3 = USART_CR3_EIE;
@@ -47,20 +45,18 @@ static void hw_config(uint32_t baud)
 
     timing_set(baud);
     TIM3->CR1 = 0u;
-    TIM3->PSC = 71u;                    /* 72 MHz timer clock / 72 = 1 MHz */
+    TIM3->PSC = 71u; /* 72 MHz timer clock / 72 = 1 MHz */
     TIM3->ARR = (uint16_t)(s_t35_us - 1u);
     TIM3->EGR = TIM_EGR_UG;
     TIM3->SR = 0u;
     TIM3->DIER = TIM_DIER_UIE;
 
     /* STM32F1: M=1 with PCE=1 selects 8 payload bits plus even parity. */
-    USART2->CR1 = USART_CR1_UE | USART_CR1_M | USART_CR1_PCE |
-                  USART_CR1_PEIE | USART_CR1_RE | USART_CR1_TE |
-                  USART_CR1_RXNEIE;
+    USART2->CR1 = USART_CR1_UE | USART_CR1_M | USART_CR1_PCE | USART_CR1_PEIE | USART_CR1_RE |
+                  USART_CR1_TE | USART_CR1_RXNEIE;
 }
 
-void MbPort_Init(void)
-{
+void MbPort_Init(void) {
     LL_APB2_GRP1_EnableClock(LL_APB2_GRP1_PERIPH_GPIOA);
     LL_APB1_GRP1_EnableClock(LL_APB1_GRP1_PERIPH_USART2);
     LL_APB1_GRP1_EnableClock(LL_APB1_GRP1_PERIPH_TIM3);
@@ -93,8 +89,7 @@ void MbPort_Init(void)
     hw_config(s_baud);
 }
 
-int MbPort_SetBaud(uint32_t baud)
-{
+int MbPort_SetBaud(uint32_t baud) {
     if (baud < 1200u || baud > 1000000u)
         return 0;
     uint32_t mask = __get_PRIMASK();
@@ -111,21 +106,18 @@ int MbPort_SetBaud(uint32_t baud)
     return 1;
 }
 
-uint32_t MbPort_GetBaud(void)
-{
+uint32_t MbPort_GetBaud(void) {
     return s_baud;
 }
 
-void MbPort_GetTiming(uint32_t *t15_us, uint32_t *t35_us)
-{
+void MbPort_GetTiming(uint32_t *t15_us, uint32_t *t35_us) {
     if (t15_us != NULL)
         *t15_us = s_t15_us;
     if (t35_us != NULL)
         *t35_us = s_t35_us;
 }
 
-uint32_t MbPort_NowUs(void)
-{
+uint32_t MbPort_NowUs(void) {
     /* DWT->CYCCNT wraps every 2^32 cycles (~59.65 s at 72 MHz). Dividing the
      * raw counter and subtracting two quotients breaks across that wrap, which
      * showed up as a multi-second RTT outlier. Accumulate cycle deltas into a
@@ -140,16 +132,14 @@ uint32_t MbPort_NowUs(void)
     return s_us_accum;
 }
 
-static void timer_arm(void)
-{
+static void timer_arm(void) {
     TIM3->CR1 = TIM_CR1_OPM;
     TIM3->CNT = 0u;
     TIM3->SR = 0u;
     TIM3->CR1 = TIM_CR1_OPM | TIM_CR1_CEN;
 }
 
-static void finish_rx(void)
-{
+static void finish_rx(void) {
     if (!active)
         return;
     if (invalid || !rx_len || ready_len) {
@@ -165,8 +155,7 @@ static void finish_rx(void)
     rx_len = 0u;
 }
 
-void MbPort_UartIrq(void)
-{
+void MbPort_UartIrq(void) {
     uint32_t sr = USART2->SR;
 
     if (tx_active) {
@@ -174,11 +163,9 @@ void MbPort_UartIrq(void)
             if (tx_pos < tx_len)
                 USART2->DR = tx_buf[tx_pos++];
             if (tx_pos >= tx_len)
-                USART2->CR1 = (USART2->CR1 & ~USART_CR1_TXEIE) |
-                              USART_CR1_TCIE;
+                USART2->CR1 = (USART2->CR1 & ~USART_CR1_TXEIE) | USART_CR1_TCIE;
         }
-        if ((USART2->CR1 & USART_CR1_TCIE) != 0u &&
-            (USART2->SR & USART_SR_TC) != 0u) {
+        if ((USART2->CR1 & USART_CR1_TCIE) != 0u && (USART2->SR & USART_SR_TC) != 0u) {
             USART2->CR1 &= ~USART_CR1_TCIE;
             tx_active = 0u;
             (void)USART2->SR;
@@ -221,8 +208,7 @@ void MbPort_UartIrq(void)
     timer_arm();
 }
 
-void MbPort_TimerIrq(void)
-{
+void MbPort_TimerIrq(void) {
     if ((TIM3->SR & TIM_SR_UIF) == 0u)
         return;
     TIM3->SR = 0u;
@@ -236,8 +222,7 @@ void MbPort_TimerIrq(void)
     finish_rx();
 }
 
-void MbPort_FlushRx(void)
-{
+void MbPort_FlushRx(void) {
     uint32_t mask = __get_PRIMASK();
     __disable_irq();
     rx_len = 0u;
@@ -249,8 +234,7 @@ void MbPort_FlushRx(void)
     __set_PRIMASK(mask);
 }
 
-size_t MbPort_Receive(uint8_t frame[MB_RTU_MAX_ADU])
-{
+size_t MbPort_Receive(uint8_t frame[MB_RTU_MAX_ADU]) {
     uint32_t mask = __get_PRIMASK();
     __disable_irq();
     uint16_t n = ready_len;
@@ -261,24 +245,20 @@ size_t MbPort_Receive(uint8_t frame[MB_RTU_MAX_ADU])
     return n;
 }
 
-int MbPort_TxBusy(void)
-{
+int MbPort_TxBusy(void) {
     return tx_active != 0u;
 }
 
-int MbPort_RxIdle(void)
-{
+int MbPort_RxIdle(void) {
     return active == 0u && ready_len == 0u;
 }
 
-int MbPort_SendAsync(const uint8_t *frame, size_t len)
-{
+int MbPort_SendAsync(const uint8_t *frame, size_t len) {
     if (frame == NULL || len < MB_RTU_MIN_ADU || len > MB_RTU_MAX_ADU)
         return 0;
     uint32_t mask = __get_PRIMASK();
     __disable_irq();
-    if (tx_active || active || ready_len ||
-        (USART2->SR & (USART_SR_RXNE | UART_ERRORS)) != 0u) {
+    if (tx_active || active || ready_len || (USART2->SR & (USART_SR_RXNE | UART_ERRORS)) != 0u) {
         __set_PRIMASK(mask);
         return 0;
     }
@@ -297,24 +277,20 @@ int MbPort_SendAsync(const uint8_t *frame, size_t len)
     return 1;
 }
 
-static void abort_tx(void)
-{
+static void abort_tx(void) {
     USART2->CR1 &= ~(USART_CR1_TXEIE | USART_CR1_TCIE);
     USART2->CR1 &= ~USART_CR1_UE;
     tx_active = 0u;
     (void)USART2->SR;
     (void)USART2->DR;
-    USART2->CR1 |= USART_CR1_UE | USART_CR1_RE | USART_CR1_RXNEIE |
-                   USART_CR1_PEIE;
+    USART2->CR1 |= USART_CR1_UE | USART_CR1_RE | USART_CR1_RXNEIE | USART_CR1_PEIE;
     USART2->CR3 |= USART_CR3_EIE;
 }
 
-int MbPort_Send(const uint8_t *frame, size_t len)
-{
+int MbPort_Send(const uint8_t *frame, size_t len) {
     if (!MbPort_SendAsync(frame, len))
         return 0;
-    uint32_t need_us = (uint32_t)(((uint64_t)len * 11u * 1000000u) / s_baud) +
-                       20000u;
+    uint32_t need_us = (uint32_t)(((uint64_t)len * 11u * 1000000u) / s_baud) + 20000u;
     if (need_us < 30000u)
         need_us = 30000u;
     uint32_t start = DWT->CYCCNT;
@@ -327,8 +303,7 @@ int MbPort_Send(const uint8_t *frame, size_t len)
     return 1;
 }
 
-uint32_t MbPort_TakeErrors(void)
-{
+uint32_t MbPort_TakeErrors(void) {
     uint32_t mask = __get_PRIMASK();
     __disable_irq();
     uint32_t count = errors;

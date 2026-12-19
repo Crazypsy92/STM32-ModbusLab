@@ -13,8 +13,7 @@
 /* ================================================================================== */
 
 /** @brief 记录并返回结果 */
-static AT24CXX_Result at24cxx_set_result(AT24CXX_Device *dev, AT24CXX_Result res)
-{
+static AT24CXX_Result at24cxx_set_result(AT24CXX_Device *dev, AT24CXX_Result res) {
     if (dev != NULL) {
         dev->last_result = res;
     }
@@ -22,20 +21,23 @@ static AT24CXX_Result at24cxx_set_result(AT24CXX_Device *dev, AT24CXX_Result res
 }
 
 /** @brief 总线状态码 -> EEPROM 结果码 */
-static AT24CXX_Result at24cxx_map_bus(int ret)
-{
+static AT24CXX_Result at24cxx_map_bus(int ret) {
     switch (ret) {
-        case I2C_BUS_OK:             return AT24CXX_OK;
-        case I2C_BUS_ERROR_PARAM:    return AT24CXX_ERROR_PARAM;
-        case I2C_BUS_ERROR_TIMEOUT:  return AT24CXX_ERROR_TIMEOUT;
-        case I2C_BUS_ERROR_NACK:     return AT24CXX_ERROR_NACK;
-        default:                     return AT24CXX_ERROR_BUS;
+        case I2C_BUS_OK:
+            return AT24CXX_OK;
+        case I2C_BUS_ERROR_PARAM:
+            return AT24CXX_ERROR_PARAM;
+        case I2C_BUS_ERROR_TIMEOUT:
+            return AT24CXX_ERROR_TIMEOUT;
+        case I2C_BUS_ERROR_NACK:
+            return AT24CXX_ERROR_NACK;
+        default:
+            return AT24CXX_ERROR_BUS;
     }
 }
 
 /** @brief 地址 + 长度是否落在芯片容量内 */
-static int at24cxx_range_ok(const AT24CXX_Device *dev, uint16_t addr, uint16_t len)
-{
+static int at24cxx_range_ok(const AT24CXX_Device *dev, uint16_t addr, uint16_t len) {
     return ((uint32_t)addr + (uint32_t)len <= (uint32_t)dev->capacity) ? 1 : 0;
 }
 
@@ -45,8 +47,7 @@ static int at24cxx_range_ok(const AT24CXX_Device *dev, uint16_t addr, uint16_t l
  *          每 1ms 探测一次，总预算约 write_cycle_ms。
  * @return AT24CXX_OK 已就绪；AT24CXX_ERROR_TIMEOUT 预算耗尽
  */
-static AT24CXX_Result at24cxx_wait_ready(AT24CXX_Device *dev)
-{
+static AT24CXX_Result at24cxx_wait_ready(AT24CXX_Device *dev) {
     uint16_t waited;
 
     /* 预算 write_cycle_ms，多探一次留余量（AT24C32 写周期上限即为 10ms） */
@@ -70,9 +71,8 @@ static AT24CXX_Result at24cxx_wait_ready(AT24CXX_Device *dev)
 /**
  * @brief 写一页（不超过 page_size），并等待内部写周期结束
  */
-static AT24CXX_Result at24cxx_write_page(AT24CXX_Device *dev, uint16_t addr,
-                                         const uint8_t *buf, uint16_t len)
-{
+static AT24CXX_Result at24cxx_write_page(AT24CXX_Device *dev, uint16_t addr, const uint8_t *buf,
+                                         uint16_t len) {
     i2c_bus_msg_t msg;
     int ret;
 
@@ -94,13 +94,13 @@ static AT24CXX_Result at24cxx_write_page(AT24CXX_Device *dev, uint16_t addr,
         return AT24CXX_ERROR_BUS;
     }
 
-    msg.dev_addr      = dev->dev_addr;
-    msg.mem_addr      = addr;
+    msg.dev_addr = dev->dev_addr;
+    msg.mem_addr = addr;
     msg.mem_addr_size = dev->addr_bytes;
-    msg.mode          = I2C_BUS_XFER_MEM;
-    msg.tx            = buf;
-    msg.rx            = NULL;
-    msg.len           = len;
+    msg.mode = I2C_BUS_XFER_MEM;
+    msg.tx = buf;
+    msg.rx = NULL;
+    msg.len = len;
 
     ret = i2c_bus_transfer(dev->bus, dev, &msg);
     (void)i2c_bus_release(dev->bus, dev);
@@ -117,8 +117,7 @@ static AT24CXX_Result at24cxx_write_page(AT24CXX_Device *dev, uint16_t addr,
 /* 对外接口                                                           */
 /* ================================================================================== */
 
-AT24CXX_Result AT24Cxx_Init(AT24CXX_Device *dev, const AT24CXX_Config *cfg)
-{
+AT24CXX_Result AT24Cxx_Init(AT24CXX_Device *dev, const AT24CXX_Config *cfg) {
     int ret;
 
     if (dev == NULL) {
@@ -136,15 +135,15 @@ AT24CXX_Result AT24Cxx_Init(AT24CXX_Device *dev, const AT24CXX_Config *cfg)
         return at24cxx_set_result(dev, AT24CXX_ERROR_PARAM);
     }
 
-    dev->bus            = cfg->bus;
-    dev->bus_cfg        = cfg->bus_cfg;
-    dev->dev_addr       = cfg->dev_addr;
-    dev->page_size      = cfg->page_size;
-    dev->capacity       = cfg->capacity;
+    dev->bus = cfg->bus;
+    dev->bus_cfg = cfg->bus_cfg;
+    dev->dev_addr = cfg->dev_addr;
+    dev->page_size = cfg->page_size;
+    dev->capacity = cfg->capacity;
     dev->write_cycle_ms = cfg->write_cycle_ms;
     /* AT24C32 及以上使用 2 字节字地址，AT24C02/04/08/16 使用 1 字节 */
-    dev->addr_bytes     = (cfg->page_size >= AT24C32_PAGE_SIZE) ? 2U : 1U;
-    dev->last_result    = AT24CXX_OK;
+    dev->addr_bytes = (cfg->page_size >= AT24C32_PAGE_SIZE) ? 2U : 1U;
+    dev->last_result = AT24CXX_OK;
 
     if (i2c_bus_acquire(dev->bus, dev, &dev->bus_cfg) != I2C_BUS_OK) {
         return at24cxx_set_result(dev, AT24CXX_ERROR_BUS);
@@ -155,15 +154,13 @@ AT24CXX_Result AT24Cxx_Init(AT24CXX_Device *dev, const AT24CXX_Config *cfg)
     return at24cxx_set_result(dev, at24cxx_map_bus(ret));
 }
 
-AT24CXX_Result AT24Cxx_WriteByte(AT24CXX_Device *dev, uint16_t addr, uint8_t data)
-{
+AT24CXX_Result AT24Cxx_WriteByte(AT24CXX_Device *dev, uint16_t addr, uint8_t data) {
     AT24CXX_Result res = at24cxx_write_page(dev, addr, &data, 1U);
     return at24cxx_set_result(dev, res);
 }
 
-AT24CXX_Result AT24Cxx_WriteBuf(AT24CXX_Device *dev, uint16_t addr,
-                                const uint8_t *buf, uint16_t len)
-{
+AT24CXX_Result AT24Cxx_WriteBuf(AT24CXX_Device *dev, uint16_t addr, const uint8_t *buf,
+                                uint16_t len) {
     uint16_t remaining;
     uint16_t curr_addr;
     uint16_t offset;
@@ -177,7 +174,7 @@ AT24CXX_Result AT24Cxx_WriteBuf(AT24CXX_Device *dev, uint16_t addr,
 
     remaining = len;
     curr_addr = addr;
-    offset    = 0U;
+    offset = 0U;
 
     while (remaining > 0U) {
         /* 当前页剩余空间，跨页时拆成多次页写 */
@@ -190,24 +187,21 @@ AT24CXX_Result AT24Cxx_WriteBuf(AT24CXX_Device *dev, uint16_t addr,
         }
 
         curr_addr += chunk;
-        offset    += chunk;
+        offset += chunk;
         remaining -= chunk;
     }
 
     return at24cxx_set_result(dev, AT24CXX_OK);
 }
 
-AT24CXX_Result AT24Cxx_ReadByte(AT24CXX_Device *dev, uint16_t addr, uint8_t *data)
-{
+AT24CXX_Result AT24Cxx_ReadByte(AT24CXX_Device *dev, uint16_t addr, uint8_t *data) {
     if (data == NULL) {
         return at24cxx_set_result(dev, AT24CXX_ERROR_PARAM);
     }
     return AT24Cxx_ReadBuf(dev, addr, data, 1U);
 }
 
-AT24CXX_Result AT24Cxx_ReadBuf(AT24CXX_Device *dev, uint16_t addr,
-                               uint8_t *buf, uint16_t len)
-{
+AT24CXX_Result AT24Cxx_ReadBuf(AT24CXX_Device *dev, uint16_t addr, uint8_t *buf, uint16_t len) {
     i2c_bus_msg_t msg;
     int ret;
 
@@ -222,13 +216,13 @@ AT24CXX_Result AT24Cxx_ReadBuf(AT24CXX_Device *dev, uint16_t addr,
         return at24cxx_set_result(dev, AT24CXX_ERROR_BUS);
     }
 
-    msg.dev_addr      = dev->dev_addr;
-    msg.mem_addr      = addr;
+    msg.dev_addr = dev->dev_addr;
+    msg.mem_addr = addr;
     msg.mem_addr_size = dev->addr_bytes;
-    msg.mode          = I2C_BUS_XFER_MEM;
-    msg.tx            = NULL;
-    msg.rx            = buf;
-    msg.len           = len;
+    msg.mode = I2C_BUS_XFER_MEM;
+    msg.tx = NULL;
+    msg.rx = buf;
+    msg.len = len;
 
     ret = i2c_bus_transfer(dev->bus, dev, &msg);
     (void)i2c_bus_release(dev->bus, dev);

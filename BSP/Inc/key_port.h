@@ -14,9 +14,12 @@
 #include <stdint.h>
 #include "multi_button.h"
 
-/** @defgroup KEY_CONFIG 按键硬件配置 @{ */
-#define KEY_ID_1    1   /**< key1: PB12 */
-#define KEY_ID_2    2   /**< key2: PB14 */
+/**
+ * @defgroup KEY_CONFIG 按键硬件配置
+ * @{
+ */
+#define KEY_ID_1 1 /**< key1: PB12 */
+#define KEY_ID_2 2 /**< key2: PB14 */
 /** @} */
 
 /**
@@ -38,6 +41,7 @@ uint8_t Read_Pin_Level(uint8_t button_id);
  * @brief 按键事件统一回调函数
  * @details 在主循环调用 button_ticks() 的上下文中执行（非中断上下文），
  *          只做极短的事件记录，不阻塞、不使用队列
+ * @param[in] btn 触发事件的按键对象
  */
 void Key_Common_Callback(Button *btn);
 
@@ -48,10 +52,18 @@ void Key_Common_Callback(Button *btn);
  */
 void Key_ProcessEvents(void);
 
-/** @brief 获取指定按键的单击累计次数（供应用层/显示验证使用） */
+/**
+ * @brief 获取指定按键的单击累计次数（供应用层/显示验证使用）
+ * @param[in] id 按键 ID
+ * @return 单击累计次数
+ */
 uint8_t Key_GetClickCount(uint8_t id);
 
-/** @brief 获取指定按键的长按触发累计次数（供应用层/显示验证使用） */
+/**
+ * @brief 获取指定按键的长按触发累计次数（供应用层/显示验证使用）
+ * @param[in] id 按键 ID
+ * @return 长按累计次数
+ */
 uint8_t Key_GetLongCount(uint8_t id);
 
 #endif /* __KEY_PORT_H_ */

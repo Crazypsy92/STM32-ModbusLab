@@ -2,19 +2,16 @@
 
 #include <string.h>
 
-static uint16_t be16(const uint8_t *p)
-{
+static uint16_t be16(const uint8_t *p) {
     return (uint16_t)(((uint16_t)p[0] << 8) | p[1]);
 }
 
-static int is_write_fc(uint8_t fc)
-{
-    return fc == MB_FC_WRITE_COIL || fc == MB_FC_WRITE_REGISTER ||
-           fc == MB_FC_WRITE_COILS || fc == MB_FC_WRITE_REGISTERS;
+static int is_write_fc(uint8_t fc) {
+    return fc == MB_FC_WRITE_COIL || fc == MB_FC_WRITE_REGISTER || fc == MB_FC_WRITE_COILS ||
+           fc == MB_FC_WRITE_REGISTERS;
 }
 
-void MbRouter_DefaultConfig(volatile MbRouterConfig *cfg)
-{
+void MbRouter_DefaultConfig(volatile MbRouterConfig *cfg) {
     if (cfg == NULL)
         return;
     cfg->node2_delay_ms = 0u;
@@ -25,8 +22,7 @@ void MbRouter_DefaultConfig(volatile MbRouterConfig *cfg)
     cfg->node4_wrong_unit_id = MB_RTR_DEFAULT_WRONG_UNIT;
 }
 
-void MbRouter_Init(MbRouter *r, const uint8_t units[MB_RTR_NODES])
-{
+void MbRouter_Init(MbRouter *r, const uint8_t units[MB_RTR_NODES]) {
     if (r == NULL || units == NULL)
         return;
     memset(r, 0, sizeof(*r));
@@ -40,8 +36,7 @@ void MbRouter_Init(MbRouter *r, const uint8_t units[MB_RTR_NODES])
     }
 }
 
-static int find_node(const MbRouter *r, uint8_t unit)
-{
+static int find_node(const MbRouter *r, uint8_t unit) {
     for (uint8_t i = 0u; i < MB_RTR_NODES; ++i) {
         if (r->units[i] == unit)
             return (int)i;
@@ -49,64 +44,61 @@ static int find_node(const MbRouter *r, uint8_t unit)
     return -1;
 }
 
-int MbRouter_Command(MbRouter *r, volatile MbRouterConfig *cfg, uint16_t cmd)
-{
+int MbRouter_Command(MbRouter *r, volatile MbRouterConfig *cfg, uint16_t cmd) {
     if (cfg == NULL)
         return 0;
 
     switch (cmd) {
-    case MB_RTR_CMD_RESET:
-        MbRouter_DefaultConfig(cfg);
-        break;
-    case MB_RTR_CMD_NODE3_OFFLINE:
-        cfg->node3_online = 0u;
-        break;
-    case MB_RTR_CMD_NODE3_ONLINE:
-        cfg->node3_online = 1u;
-        break;
-    case MB_RTR_CMD_N2_DELAY_0:
-        cfg->node2_delay_ms = 0u;
-        break;
-    case MB_RTR_CMD_N2_DELAY_30:
-        cfg->node2_delay_ms = 30u;
-        break;
-    case MB_RTR_CMD_N2_DELAY_60:
-        cfg->node2_delay_ms = 60u;
-        break;
-    case MB_RTR_CMD_N2_BUSY_OFF:
-        cfg->node2_busy_every = 0u;
-        break;
-    case MB_RTR_CMD_N2_BUSY_4:
-        cfg->node2_busy_every = 4u;
-        break;
-    case MB_RTR_CMD_N4_CLEAN:
-        cfg->node4_bad_crc = 0u;
-        cfg->node4_wrong_unit = 0u;
-        break;
-    case MB_RTR_CMD_N4_BAD_CRC:
-        cfg->node4_bad_crc = 1u;
-        cfg->node4_wrong_unit = 0u;
-        break;
-    case MB_RTR_CMD_N4_WRONG_UNIT:
-        cfg->node4_bad_crc = 0u;
-        cfg->node4_wrong_unit = 1u;
-        break;
-    case MB_RTR_CMD_N4_BOTH:
-        cfg->node4_bad_crc = 1u;
-        cfg->node4_wrong_unit = 1u;
-        break;
-    default:
-        return 0;
+        case MB_RTR_CMD_RESET:
+            MbRouter_DefaultConfig(cfg);
+            break;
+        case MB_RTR_CMD_NODE3_OFFLINE:
+            cfg->node3_online = 0u;
+            break;
+        case MB_RTR_CMD_NODE3_ONLINE:
+            cfg->node3_online = 1u;
+            break;
+        case MB_RTR_CMD_N2_DELAY_0:
+            cfg->node2_delay_ms = 0u;
+            break;
+        case MB_RTR_CMD_N2_DELAY_30:
+            cfg->node2_delay_ms = 30u;
+            break;
+        case MB_RTR_CMD_N2_DELAY_60:
+            cfg->node2_delay_ms = 60u;
+            break;
+        case MB_RTR_CMD_N2_BUSY_OFF:
+            cfg->node2_busy_every = 0u;
+            break;
+        case MB_RTR_CMD_N2_BUSY_4:
+            cfg->node2_busy_every = 4u;
+            break;
+        case MB_RTR_CMD_N4_CLEAN:
+            cfg->node4_bad_crc = 0u;
+            cfg->node4_wrong_unit = 0u;
+            break;
+        case MB_RTR_CMD_N4_BAD_CRC:
+            cfg->node4_bad_crc = 1u;
+            cfg->node4_wrong_unit = 0u;
+            break;
+        case MB_RTR_CMD_N4_WRONG_UNIT:
+            cfg->node4_bad_crc = 0u;
+            cfg->node4_wrong_unit = 1u;
+            break;
+        case MB_RTR_CMD_N4_BOTH:
+            cfg->node4_bad_crc = 1u;
+            cfg->node4_wrong_unit = 1u;
+            break;
+        default:
+            return 0;
     }
     if (r != NULL)
         r->cmd_count++;
     return 1;
 }
 
-int MbRouter_ControlFrame(MbRouter *r, volatile MbRouterConfig *cfg,
-                          const uint8_t *rx, size_t len,
-                          uint8_t tx[MB_RTU_MAX_ADU], size_t *out_len)
-{
+int MbRouter_ControlFrame(MbRouter *r, volatile MbRouterConfig *cfg, const uint8_t *rx, size_t len,
+                          uint8_t tx[MB_RTU_MAX_ADU], size_t *out_len) {
     MbAdu adu;
 
     if (out_len != NULL)
@@ -115,14 +107,13 @@ int MbRouter_ControlFrame(MbRouter *r, volatile MbRouterConfig *cfg,
         return 0;
     if (Mb_AduParse(rx, len, &adu) != MB_ADU_OK)
         return 0;
-    if (adu.fc != MB_FC_WRITE_REGISTER || adu.data_len != 4u ||
-        be16(adu.data) != MB_RTR_CMD_REG)
+    if (adu.fc != MB_FC_WRITE_REGISTER || adu.data_len != 4u || be16(adu.data) != MB_RTR_CMD_REG)
         return 0;
     if (adu.unit != MB_BROADCAST_ID && find_node(r, adu.unit) < 0)
         return 0;
 
     g_mb_stats.frames_rx++;
-    g_mb_stats.requests++;          /* router-level request, no node map */
+    g_mb_stats.requests++; /* router-level request, no node map */
     if (adu.unit == MB_BROADCAST_ID) {
         g_mb_stats.broadcast_writes++;
         if (!MbRouter_Command(r, cfg, be16(adu.data + 2u)))
@@ -142,11 +133,8 @@ int MbRouter_ControlFrame(MbRouter *r, volatile MbRouterConfig *cfg,
     return 1;
 }
 
-static size_t route_broadcast(MbRouter *r, const volatile MbRouterConfig *cfg,
-                              const uint8_t *rx, size_t len,
-                              uint8_t tx[MB_RTU_MAX_ADU],
-                              MbRouterReply *reply)
-{
+static size_t route_broadcast(MbRouter *r, const volatile MbRouterConfig *cfg, const uint8_t *rx,
+                              size_t len, uint8_t tx[MB_RTU_MAX_ADU], MbRouterReply *reply) {
     MbAdu adu;
 
     if (Mb_AduParse(rx, len, &adu) != MB_ADU_OK)
@@ -169,15 +157,13 @@ static size_t route_broadcast(MbRouter *r, const volatile MbRouterConfig *cfg,
         r->rx_count[i]++;
         (void)Mb_Process(&r->dev[i], rx, len, tx);
     }
-    reply->silent = 1u;             /* broadcast never answers */
+    reply->silent = 1u; /* broadcast never answers */
     reply->node = MB_RTR_NODE_NONE;
     return 0u;
 }
 
-size_t MbRouter_Process(MbRouter *r, const volatile MbRouterConfig *cfg,
-                        const uint8_t *rx, size_t len,
-                        uint8_t tx[MB_RTU_MAX_ADU], MbRouterReply *reply)
-{
+size_t MbRouter_Process(MbRouter *r, const volatile MbRouterConfig *cfg, const uint8_t *rx,
+                        size_t len, uint8_t tx[MB_RTU_MAX_ADU], MbRouterReply *reply) {
     MbRouterReply local;
     MbAdu adu;
     MbAduStatus status;
@@ -262,12 +248,12 @@ size_t MbRouter_Process(MbRouter *r, const volatile MbRouterConfig *cfg,
         if (unit == 0u || unit > 247u)
             unit = MB_RTR_DEFAULT_WRONG_UNIT;
         tx[0] = unit;
-        (void)Mb_AduFinish(tx, out - 2u);      /* keep the frame CRC-valid */
+        (void)Mb_AduFinish(tx, out - 2u); /* keep the frame CRC-valid */
         r->wrong_unit_count++;
         reply->wrong_unit = 1u;
     }
     if (index == 3 && cfg->node4_bad_crc != 0u) {
-        tx[out - 1u] ^= 0x01u;                 /* CRC now fails */
+        tx[out - 1u] ^= 0x01u; /* CRC now fails */
         r->bad_crc_count++;
         reply->bad_crc = 1u;
     }

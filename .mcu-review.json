@@ -1,0 +1,42 @@
+{
+  "profiles": ["profiles/default-mcu32-gcc.md"],
+  "exclude_dirs": ["Drivers", "tests", "tools", "cmake", "docs", ".settings"],
+  "max_stack_bytes": 256,
+  "enabled_checks": ["format", "gcc_syntax_stack", "doxygen", "cppcheck"],
+  "reserved_checks": ["clang_tidy", "map_diff"],
+  "include_dirs": ["BSP/Inc", "Core/Inc"],
+  "system_include_dirs": [
+    "Drivers/STM32F1xx_HAL_Driver/Inc",
+    "Drivers/CMSIS/Device/ST/STM32F1xx/Include",
+    "Drivers/CMSIS/Include"
+  ],
+  "defines": [
+    "USE_FULL_LL_DRIVER",
+    "HSE_VALUE=8000000",
+    "HSE_STARTUP_TIMEOUT=100",
+    "LSE_STARTUP_TIMEOUT=5000",
+    "LSE_VALUE=32768",
+    "HSI_VALUE=8000000",
+    "LSI_VALUE=40000",
+    "VDD_VALUE=3300",
+    "PREFETCH_ENABLE=1",
+    "STM32F103xB",
+    "DEBUG",
+    "BSP_MODBUS_ENABLE=1",
+    "BSP_MODBUS_MASTER_TEST=0",
+    "BSP_MODBUS_LOOPBACK=0",
+    "BSP_MODBUS_BAUD=115200",
+    "BSP_MB_STRESS_READS=10000",
+    "BSP_MODBUS_SLAVE_UI=1",
+    "BSP_MODBUS_UNIT_ID=1",
+    "BSP_MB_MULTI_SLAVE=0",
+    "BSP_MB_SCHED_TEST=0",
+    "BSP_MB_P6_TEST=0",
+    "BSP_MB_IWDG_ENABLE=1"
+  ],
+  "mcpu_flags": ["-mcpu=cortex-m3", "-mthumb"],
+  "cppcheck": {
+    "enable": "warning,style,performance,portability",
+    "suppressions": ["missingIncludeSystem", "unsignedLessThanZero"]
+  }
+}

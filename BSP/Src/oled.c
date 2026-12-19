@@ -1,5 +1,5 @@
 /**
- * @file OLED.c
+ * @file oled.c
  * @brief OLED显示屏驱动实现
  * @details 包含OLED初始化、光标设置、图形绘制、字符/数字显示等功能的实现，
  * 支持I2C通信（含DMA模式），适配128x64分辨率OLED屏幕。
@@ -16,11 +16,12 @@
 #include <stdarg.h>
 
 /* 创建OLED设备 */
+/** @brief 全局 OLED 设备实例 */
 OLED_Device g_oled;
 
 // 内部函数声明
 static void OLED_WriteCommand(OLED_Device *dev, uint8_t Command);
-static void OLED_WriteData(OLED_Device *dev, uint8_t *data, uint8_t len);
+static void OLED_WriteData(OLED_Device *dev, const uint8_t *data, uint8_t len);
 static void OLED_SetCursor(OLED_Device *dev, uint8_t Page, uint8_t Column);
 static uint32_t OLED_Pow(uint32_t X, uint32_t Y);
 
@@ -38,41 +39,41 @@ void OLED_Init(OLED_Device *dev) {
     OLED_PortInit();
 
     // OLED初始化序列
-    OLED_WriteCommand(dev, 0xAE);  // 关闭显示
-    
-    OLED_WriteCommand(dev, 0xD5);  // 设置显示时钟分频
+    OLED_WriteCommand(dev, 0xAE); // 关闭显示
+
+    OLED_WriteCommand(dev, 0xD5); // 设置显示时钟分频
     OLED_WriteCommand(dev, 0x80);
-    
-    OLED_WriteCommand(dev, 0xA8);  // 设置多路复用率
+
+    OLED_WriteCommand(dev, 0xA8); // 设置多路复用率
     OLED_WriteCommand(dev, 0x3F);
-    
-    OLED_WriteCommand(dev, 0xD3);  // 设置显示偏移
+
+    OLED_WriteCommand(dev, 0xD3); // 设置显示偏移
     OLED_WriteCommand(dev, 0x00);
-    
-    OLED_WriteCommand(dev, 0x40);  // 设置显示起始行
-    
-    OLED_WriteCommand(dev, 0xA1);  // 左右反置
-    OLED_WriteCommand(dev, 0xC8);  // 上下反置
-    
-    OLED_WriteCommand(dev, 0xDA);  // 设置COM引脚配置
+
+    OLED_WriteCommand(dev, 0x40); // 设置显示起始行
+
+    OLED_WriteCommand(dev, 0xA1); // 左右反置
+    OLED_WriteCommand(dev, 0xC8); // 上下反置
+
+    OLED_WriteCommand(dev, 0xDA); // 设置COM引脚配置
     OLED_WriteCommand(dev, 0x12);
-    
-    OLED_WriteCommand(dev, 0x81);  // 设置对比度
+
+    OLED_WriteCommand(dev, 0x81); // 设置对比度
     OLED_WriteCommand(dev, 0xCF);
-    
-    OLED_WriteCommand(dev, 0xD9);  // 设置预充电周期
+
+    OLED_WriteCommand(dev, 0xD9); // 设置预充电周期
     OLED_WriteCommand(dev, 0xF1);
-    
-    OLED_WriteCommand(dev, 0xDB);  // 设置VCOMH
+
+    OLED_WriteCommand(dev, 0xDB); // 设置VCOMH
     OLED_WriteCommand(dev, 0x30);
-    
-    OLED_WriteCommand(dev, 0xA4);  // 整体显示开启
-    OLED_WriteCommand(dev, 0xA6);  // 正常显示
-    
-    OLED_WriteCommand(dev, 0x8D);  // 开启电荷泵
+
+    OLED_WriteCommand(dev, 0xA4); // 整体显示开启
+    OLED_WriteCommand(dev, 0xA6); // 正常显示
+
+    OLED_WriteCommand(dev, 0x8D); // 开启电荷泵
     OLED_WriteCommand(dev, 0x14);
-    
-    OLED_WriteCommand(dev, 0xAF);  // 开启显示
+
+    OLED_WriteCommand(dev, 0xAF); // 开启显示
 }
 
 /**
@@ -82,9 +83,9 @@ void OLED_Init(OLED_Device *dev) {
  * @param Column 列地址(0-127)
  */
 static void OLED_SetCursor(OLED_Device *dev, uint8_t Page, uint8_t Column) {
-    OLED_WriteCommand(dev, 0xB0 + Page);                  // 设置页地址
-    OLED_WriteCommand(dev, 0x00 + (Column & 0x0F));       // 设置列地址低4位
-    OLED_WriteCommand(dev, 0x10 + ((Column >> 4) & 0x0F));// 设置列地址高4位
+    OLED_WriteCommand(dev, 0xB0 + Page);                   // 设置页地址
+    OLED_WriteCommand(dev, 0x00 + (Column & 0x0F));        // 设置列地址低4位
+    OLED_WriteCommand(dev, 0x10 + ((Column >> 4) & 0x0F)); // 设置列地址高4位
 }
 
 /**
@@ -104,12 +105,11 @@ static void OLED_WriteCommand(OLED_Device *dev, uint8_t Command) {
  * @param data 数据起始地址
  * @param len 数据数量
  */
-static void OLED_WriteData(OLED_Device *dev, uint8_t *data, uint8_t len) {
+static void OLED_WriteData(OLED_Device *dev, const uint8_t *data, uint8_t len) {
     if (OLED_PortWriteData(data, len) != OLED_PORT_OK) {
         dev->Error = 1U;
     }
 }
-
 
 /**
  * @brief 清空OLED显存
@@ -124,7 +124,7 @@ void OLED_Clear(OLED_Device *dev) {
  * @param dev OLED设备指针
  * @return 0=正常，非0=发生过 IIC 发送失败
  */
-uint8_t OLED_GetError(OLED_Device *dev) {
+uint8_t OLED_GetError(const OLED_Device *dev) {
     return dev->Error;
 }
 
@@ -165,7 +165,7 @@ void OLED_UpdateArea(OLED_Device *dev, int16_t X, int16_t Y, uint8_t Width, uint
     }
 
     Page = Y / 8;
-    Page1 = (Y + Height - 1) / 8 + 1;
+    Page1 = (int16_t)((Y + Height - 1) / 8 + 1);
     if (Y < 0) {
         Page -= 1;
         Page1 -= 1;
@@ -183,7 +183,7 @@ void OLED_UpdateArea(OLED_Device *dev, int16_t X, int16_t Y, uint8_t Width, uint
 
     for (j = Page; j < Page1; j++) {
         if (j >= 0 && j <= 7) {
-            OLED_SetCursor(dev, j, startX);
+            OLED_SetCursor(dev, (uint8_t)j, (uint8_t)startX);
             OLED_WriteData(dev, &dev->DisplayBuf[j][startX], (uint8_t)(endX - startX));
         }
     }
@@ -212,7 +212,8 @@ void OLED_DrawPoint(OLED_Device *dev, int16_t X, int16_t Y) {
  * @note 图像数据需与屏幕分辨率匹配，超出屏幕范围的部分将被截断
  * @warning Image指针需指向有效内存，否则可能导致内存访问错误
  */
-void OLED_ShowImage(OLED_Device *dev, int16_t X, int16_t Y, uint8_t Width, uint8_t Height, const uint8_t *Image) {
+void OLED_ShowImage(OLED_Device *dev, int16_t X, int16_t Y, uint8_t Width, uint8_t Height,
+                    const uint8_t *Image) {
     uint8_t i, j;
     int16_t PageY = Y / 8;
     uint8_t PagesHeight = Height / 8; // 图片占多少页
@@ -226,7 +227,7 @@ void OLED_ShowImage(OLED_Device *dev, int16_t X, int16_t Y, uint8_t Width, uint8
 
     for (j = 0; j < PagesHeight; j++) {
         if (PageY + j > 7) {
-            break;  /* 超出屏幕底部 */
+            break; /* 超出屏幕底部 */
         }
         for (i = 0; i < Width; i++) {
             int16_t x = X + i;
@@ -260,7 +261,7 @@ void OLED_ShowChar(OLED_Device *dev, int16_t X, int16_t Y, char Char, uint8_t Fo
 
     if (FontSize == OLED_8X16) {
         // 获取该字符的字模首地址
-        pFont = &OLED_F8x16[Char - ' '][0];
+        pFont = &OLED_F8x16[(uint16_t)(Char - ' ') * 16U];
 
         // 绘制上半部分 (8x8) -> 对应 PageY
         for (i = 0; i < 8; i++) {
@@ -279,10 +280,9 @@ void OLED_ShowChar(OLED_Device *dev, int16_t X, int16_t Y, char Char, uint8_t Fo
                 }
             }
         }
-    }
-    else if (FontSize == OLED_6X8) {
+    } else if (FontSize == OLED_6X8) {
         // 获取6x8字模
-        pFont = &OLED_F6x8[Char - ' '][0];
+        pFont = &OLED_F6x8[(uint16_t)(Char - ' ') * 6U];
 
         // 6x8只有一页
         for (i = 0; i < 6; i++) {
@@ -302,12 +302,12 @@ void OLED_ShowChar(OLED_Device *dev, int16_t X, int16_t Y, char Char, uint8_t Fo
  * @param String 要显示的字符串
  * @param FontSize 字体大小
  */
-void OLED_ShowString(OLED_Device *dev, int16_t X, int16_t Y, char *String, uint8_t FontSize) {
+void OLED_ShowString(OLED_Device *dev, int16_t X, int16_t Y, const char *String, uint8_t FontSize) {
     uint8_t i = 0;
     uint8_t charWidth = (FontSize == OLED_8X16) ? 8 : 6;
-    
+
     while (String[i] != '\0') {
-        OLED_ShowChar(dev, X + i * charWidth, Y, String[i], FontSize);
+        OLED_ShowChar(dev, (int16_t)(X + i * charWidth), Y, String[i], FontSize);
         i++;
     }
 }
@@ -335,14 +335,15 @@ static uint32_t OLED_Pow(uint32_t X, uint32_t Y) {
  * @param Length 显示长度
  * @param FontSize 字体大小
  */
-void OLED_ShowNum(OLED_Device *dev, int16_t X, int16_t Y, uint32_t Number, uint8_t Length, uint8_t FontSize) {
+void OLED_ShowNum(OLED_Device *dev, int16_t X, int16_t Y, uint32_t Number, uint8_t Length,
+                  uint8_t FontSize) {
     uint8_t i;
     uint8_t charWidth = (FontSize == OLED_8X16) ? 8 : 6;
-    
+
     for (i = 0; i < Length; i++) {
-        OLED_ShowChar(dev, X + i * charWidth, Y, 
-                    (Number / OLED_Pow(10, Length - i - 1) % 10) + '0', 
-                    FontSize);
+        OLED_ShowChar(dev, (int16_t)(X + i * charWidth), Y,
+                      (char)((Number / OLED_Pow(10U, (uint32_t)(Length - i - 1)) % 10U) + '0'),
+                      FontSize);
     }
 }
 
@@ -355,24 +356,25 @@ void OLED_ShowNum(OLED_Device *dev, int16_t X, int16_t Y, uint32_t Number, uint8
  * @param Length 显示长度
  * @param FontSize 字体大小
  */
-void OLED_ShowSignedNum(OLED_Device *dev, int16_t X, int16_t Y, int32_t Number, uint8_t Length, uint8_t FontSize) {
+void OLED_ShowSignedNum(OLED_Device *dev, int16_t X, int16_t Y, int32_t Number, uint8_t Length,
+                        uint8_t FontSize) {
     uint8_t i;
     uint32_t Number1;
     uint8_t charWidth = (FontSize == OLED_8X16) ? 8 : 6;
-    
+
     if (Number >= 0) {
         OLED_ShowChar(dev, X, Y, '+', FontSize);
-        Number1 = Number;
+        Number1 = (uint32_t)Number;
     } else {
         OLED_ShowChar(dev, X, Y, '-', FontSize);
         /* 避免 INT32_MIN 直接取负溢出 */
         Number1 = (uint32_t)(-(Number + 1)) + 1U;
     }
-    
+
     for (i = 0; i < Length; i++) {
-        OLED_ShowChar(dev, X + (i + 1) * charWidth, Y, 
-                    (Number1 / OLED_Pow(10, Length - i - 1) % 10) + '0', 
-                    FontSize);
+        OLED_ShowChar(dev, (int16_t)(X + (i + 1) * charWidth), Y,
+                      (char)((Number1 / OLED_Pow(10U, (uint32_t)(Length - i - 1)) % 10U) + '0'),
+                      FontSize);
     }
 }
 
@@ -385,16 +387,19 @@ void OLED_ShowSignedNum(OLED_Device *dev, int16_t X, int16_t Y, int32_t Number, 
  * @param Length 显示长度
  * @param FontSize 字体大小
  */
-void OLED_ShowHexNum(OLED_Device *dev, int16_t X, int16_t Y, uint32_t Number, uint8_t Length, uint8_t FontSize) {
-    uint8_t i, SingleNumber;
+void OLED_ShowHexNum(OLED_Device *dev, int16_t X, int16_t Y, uint32_t Number, uint8_t Length,
+                     uint8_t FontSize) {
+    uint8_t i;
     uint8_t charWidth = (FontSize == OLED_8X16) ? 8 : 6;
-    
+
     for (i = 0; i < Length; i++) {
-        SingleNumber = Number / OLED_Pow(16, Length - i - 1) % 16;
+        uint8_t SingleNumber = (uint8_t)(Number / OLED_Pow(16U, (uint32_t)(Length - i - 1)) % 16U);
         if (SingleNumber < 10) {
-            OLED_ShowChar(dev, X + i * charWidth, Y, SingleNumber + '0', FontSize);
+            OLED_ShowChar(dev, (int16_t)(X + i * charWidth), Y, (char)(SingleNumber + '0'),
+                          FontSize);
         } else {
-            OLED_ShowChar(dev, X + i * charWidth, Y, SingleNumber - 10 + 'A', FontSize);
+            OLED_ShowChar(dev, (int16_t)(X + i * charWidth), Y, (char)(SingleNumber - 10U + 'A'),
+                          FontSize);
         }
     }
 }
@@ -407,7 +412,7 @@ void OLED_ShowHexNum(OLED_Device *dev, int16_t X, int16_t Y, uint32_t Number, ui
  * @param Chinese 待显示的字符串（UTF-8 编码）
  * @note 字库中不存在的汉字会跳过对应宽度，不会绘制乱码
  */
-void OLED_ShowChinese(OLED_Device *dev, int16_t X, int16_t Y, char *Chinese) {
+void OLED_ShowChinese(OLED_Device *dev, int16_t X, int16_t Y, const char *Chinese) {
     int16_t cursor = X;
     int16_t PageY;
     uint8_t i = 0;
@@ -469,14 +474,15 @@ void OLED_ShowChinese(OLED_Device *dev, int16_t X, int16_t Y, char *Chinese) {
  * @param format 格式化字符串
  * @param ... 可变参数
  */
-void OLED_Printf(OLED_Device *dev, int16_t X, int16_t Y, uint8_t FontSize, char *format, ...) {
-    char String[256];
+void OLED_Printf(OLED_Device *dev, int16_t X, int16_t Y, uint8_t FontSize, const char *format,
+                 ...) {
+    char String[128];
     va_list arg;
-    
+
     va_start(arg, format);
     vsnprintf(String, sizeof(String), format, arg);
     va_end(arg);
-    
+
     OLED_ShowString(dev, X, Y, String, FontSize);
 }
 
@@ -522,48 +528,68 @@ void OLED_DrawLine(OLED_Device *dev, int16_t X0, int16_t Y0, int16_t X1, int16_t
     int16_t x, y, dx, dy, d, incrE, incrNE, temp;
     int16_t x0 = X0, y0 = Y0, x1 = X1, y1 = Y1;
     uint8_t yflag = 0, xyflag = 0;
-    
-    if (y0 == y1) {  // 水平线
-        if (x0 > x1) { temp = x0; x0 = x1; x1 = temp; }
+
+    if (y0 == y1) { // 水平线
+        if (x0 > x1) {
+            temp = x0;
+            x0 = x1;
+            x1 = temp;
+        }
         for (x = x0; x <= x1; x++) {
             OLED_DrawPoint(dev, x, y0);
         }
-    } else if (x0 == x1) {  // 垂直线
-        if (y0 > y1) { temp = y0; y0 = y1; y1 = temp; }
+    } else if (x0 == x1) { // 垂直线
+        if (y0 > y1) {
+            temp = y0;
+            y0 = y1;
+            y1 = temp;
+        }
         for (y = y0; y <= y1; y++) {
             OLED_DrawPoint(dev, x0, y);
         }
-    } else {  // 斜线(Bresenham算法)
+    } else { // 斜线(Bresenham算法)
         if (x0 > x1) {
-            temp = x0; x0 = x1; x1 = temp;
-            temp = y0; y0 = y1; y1 = temp;
+            temp = x0;
+            x0 = x1;
+            x1 = temp;
+            temp = y0;
+            y0 = y1;
+            y1 = temp;
         }
-        
+
         if (y0 > y1) {
             y0 = -y0;
             y1 = -y1;
             yflag = 1;
         }
-        
+
         if (y1 - y0 > x1 - x0) {
-            temp = x0; x0 = y0; y0 = temp;
-            temp = x1; x1 = y1; y1 = temp;
+            temp = x0;
+            x0 = y0;
+            y0 = temp;
+            temp = x1;
+            x1 = y1;
+            y1 = temp;
             xyflag = 1;
         }
-        
+
         dx = x1 - x0;
         dy = y1 - y0;
-        incrE = 2 * dy;
-        incrNE = 2 * (dy - dx);
-        d = 2 * dy - dx;
+        incrE = (int16_t)(2 * dy);
+        incrNE = (int16_t)(2 * (dy - dx));
+        d = (int16_t)(2 * dy - dx);
         x = x0;
         y = y0;
-        
-        if (yflag && xyflag) OLED_DrawPoint(dev, y, -x);
-        else if (yflag) OLED_DrawPoint(dev, x, -y);
-        else if (xyflag) OLED_DrawPoint(dev, y, x);
-        else OLED_DrawPoint(dev, x, y);
-        
+
+        if (yflag && xyflag)
+            OLED_DrawPoint(dev, y, -x);
+        else if (yflag)
+            OLED_DrawPoint(dev, x, -y);
+        else if (xyflag)
+            OLED_DrawPoint(dev, y, x);
+        else
+            OLED_DrawPoint(dev, x, y);
+
         while (x < x1) {
             x++;
             if (d < 0) {
@@ -572,11 +598,15 @@ void OLED_DrawLine(OLED_Device *dev, int16_t X0, int16_t Y0, int16_t X1, int16_t
                 y++;
                 d += incrNE;
             }
-            
-            if (yflag && xyflag) OLED_DrawPoint(dev, y, -x);
-            else if (yflag) OLED_DrawPoint(dev, x, -y);
-            else if (xyflag) OLED_DrawPoint(dev, y, x);
-            else OLED_DrawPoint(dev, x, y);
+
+            if (yflag && xyflag)
+                OLED_DrawPoint(dev, y, -x);
+            else if (yflag)
+                OLED_DrawPoint(dev, x, -y);
+            else if (xyflag)
+                OLED_DrawPoint(dev, y, x);
+            else
+                OLED_DrawPoint(dev, x, y);
         }
     }
 }
@@ -590,24 +620,25 @@ void OLED_DrawLine(OLED_Device *dev, int16_t X0, int16_t Y0, int16_t X1, int16_t
  * @param Height 指定矩形的高度
  * @param IsFilled 指定矩形是否填充
  */
-void OLED_DrawRectangle(OLED_Device *dev, int16_t X, int16_t Y, uint8_t Width, uint8_t Height, uint8_t IsFilled) {
-    int16_t i, j;
-    if (!IsFilled) {  // 指定矩形不填充
+void OLED_DrawRectangle(OLED_Device *dev, int16_t X, int16_t Y, uint8_t Width, uint8_t Height,
+                        uint8_t IsFilled) {
+    int16_t i;
+    if (!IsFilled) { // 指定矩形不填充
         /*遍历上下X坐标，画矩形上下两条线*/
         for (i = X; i < X + Width; i++) {
             OLED_DrawPoint(dev, i, Y);
-            OLED_DrawPoint(dev, i, Y + Height - 1);
+            OLED_DrawPoint(dev, i, (int16_t)(Y + Height - 1));
         }
         /*遍历左右Y坐标，画矩形左右两条线*/
         for (i = Y; i < Y + Height; i++) {
             OLED_DrawPoint(dev, X, i);
-            OLED_DrawPoint(dev, X + Width - 1, i);
+            OLED_DrawPoint(dev, (int16_t)(X + Width - 1), i);
         }
-    } else {  // 指定矩形填充
+    } else { // 指定矩形填充
         /*遍历X坐标*/
         for (i = X; i < X + Width; i++) {
             /*遍历Y坐标*/
-            for (j = Y; j < Y + Height; j++) {
+            for (int16_t j = Y; j < Y + Height; j++) {
                 /*在指定区域画点，填充满矩形*/
                 OLED_DrawPoint(dev, i, j);
             }
@@ -627,151 +658,181 @@ void OLED_DrawRectangle(OLED_Device *dev, int16_t X, int16_t Y, uint8_t Width, u
  * @retval 0 测试点在多边形外部
  * @note 算法通过射线法判断点与多边形的位置关系，适用于任意简单多边形
  */
-uint8_t OLED_pnpoly(OLED_Device *dev, uint8_t nvert, int16_t *vertx, int16_t *verty, int16_t testx, int16_t testy) {
+uint8_t OLED_pnpoly(const OLED_Device *dev, uint8_t nvert, const int16_t *vertx,
+                    const int16_t *verty, int16_t testx, int16_t testy) {
+    (void)dev; /* 预留扩展参数：算法本身不需要设备上下文 */
     int16_t i, j, c = 0;
     for (i = 0, j = nvert - 1; i < nvert; j = i++) {
         if (((verty[i] > testy) != (verty[j] > testy)) &&
-            (testx < (vertx[j] - vertx[i]) * (testy - verty[i]) / (verty[j] - verty[i]) + vertx[i])) {
+            (testx <
+             (vertx[j] - vertx[i]) * (testy - verty[i]) / (verty[j] - verty[i]) + vertx[i])) {
             c = !c;
         }
     }
-    return c;
+    return (uint8_t)c;
 }
 
 /**
-  * 函    数：OLED三角形
-  * 参    数：X0 指定第一个端点的横坐标，范围：-32768~32767，屏幕区域：0~127
-  * 参    数：Y0 指定第一个端点的纵坐标，范围：-32768~32767，屏幕区域：0~63
-  * 参    数：X1 指定第二个端点的横坐标，范围：-32768~32767，屏幕区域：0~127
-  * 参    数：Y1 指定第二个端点的纵坐标，范围：-32768~32767，屏幕区域：0~63
-  * 参    数：X2 指定第三个端点的横坐标，范围：-32768~32767，屏幕区域：0~127
-  * 参    数：Y2 指定第三个端点的纵坐标，范围：-32768~32767，屏幕区域：0~63
-  * 参    数：IsFilled 指定三角形是否填充
-  *           范围：OLED_UNFILLED		不填充
-  *                 OLED_FILLED			填充
-  * 返 回 值：无
-  * 说    明：调用此函数后，要想真正地呈现在屏幕上，还需调用更新函数
-  */
-void OLED_DrawTriangle(OLED_Device *dev, int16_t X0, int16_t Y0, int16_t X1, int16_t Y1, int16_t X2, int16_t Y2, uint8_t IsFilled){
-    	int16_t minx = X0, miny = Y0, maxx = X0, maxy = Y0;
-	int16_t i, j;
-	int16_t vx[] = {X0, X1, X2};
-	int16_t vy[] = {Y0, Y1, Y2};
-	
-	if (!IsFilled)			//指定三角形不填充
-	{
-		/*调用画线函数，将三个点用直线连接*/
-		OLED_DrawLine(dev,X0, Y0, X1, Y1);
-		OLED_DrawLine(dev,X0, Y0, X2, Y2);
-		OLED_DrawLine(dev,X1, Y1, X2, Y2);
-	}
-	else					//指定三角形填充
-	{
-		/*找到三个点最小的X、Y坐标*/
-		if (X1 < minx) {minx = X1;}
-		if (X2 < minx) {minx = X2;}
-		if (Y1 < miny) {miny = Y1;}
-		if (Y2 < miny) {miny = Y2;}
-		
-		/*找到三个点最大的X、Y坐标*/
-		if (X1 > maxx) {maxx = X1;}
-		if (X2 > maxx) {maxx = X2;}
-		if (Y1 > maxy) {maxy = Y1;}
-		if (Y2 > maxy) {maxy = Y2;}
-		
-		/*最小最大坐标之间的矩形为可能需要填充的区域*/
-		/*遍历此区域中所有的点*/
-		/*遍历X坐标*/		
-		for (i = minx; i <= maxx; i ++)
-		{
-			/*遍历Y坐标*/	
-			for (j = miny; j <= maxy; j ++)
-			{
-				/*调用OLED_pnpoly，判断指定点是否在指定三角形之中*/
-				/*如果在，则画点，如果不在，则不做处理*/
-				if (OLED_pnpoly(dev,3, vx, vy, i, j)) {OLED_DrawPoint(dev,i, j);}
-			}
-		}
-	}
+ * @brief 绘制三角形（调用 OLED_Update 后才显示在屏幕上）
+ * @param[in,out] dev OLED 设备
+ * @param[in] X0 第一个顶点 X 坐标
+ * @param[in] Y0 第一个顶点 Y 坐标
+ * @param[in] X1 第二个顶点 X 坐标
+ * @param[in] Y1 第二个顶点 Y 坐标
+ * @param[in] X2 第三个顶点 X 坐标
+ * @param[in] Y2 第三个顶点 Y 坐标
+ * @param[in] IsFilled OLED_UNFILLED/OLED_FILLED
+ */
+/**
+ * 函    数：OLED三角形
+ * 参    数：X0 指定第一个端点的横坐标，范围：-32768~32767，屏幕区域：0~127
+ * 参    数：Y0 指定第一个端点的纵坐标，范围：-32768~32767，屏幕区域：0~63
+ * 参    数：X1 指定第二个端点的横坐标，范围：-32768~32767，屏幕区域：0~127
+ * 参    数：Y1 指定第二个端点的纵坐标，范围：-32768~32767，屏幕区域：0~63
+ * 参    数：X2 指定第三个端点的横坐标，范围：-32768~32767，屏幕区域：0~127
+ * 参    数：Y2 指定第三个端点的纵坐标，范围：-32768~32767，屏幕区域：0~63
+ * 参    数：IsFilled 指定三角形是否填充
+ *           范围：OLED_UNFILLED		不填充
+ *                 OLED_FILLED			填充
+ * 返 回 值：无
+ * 说    明：调用此函数后，要想真正地呈现在屏幕上，还需调用更新函数
+ */
+void OLED_DrawTriangle(OLED_Device *dev, int16_t X0, int16_t Y0, int16_t X1, int16_t Y1, int16_t X2,
+                       int16_t Y2, uint8_t IsFilled) {
+    if (!IsFilled) // 指定三角形不填充
+    {
+        /*调用画线函数，将三个点用直线连接*/
+        OLED_DrawLine(dev, X0, Y0, X1, Y1);
+        OLED_DrawLine(dev, X0, Y0, X2, Y2);
+        OLED_DrawLine(dev, X1, Y1, X2, Y2);
+    } else // 指定三角形填充
+    {
+        int16_t minx = X0, miny = Y0, maxx = X0, maxy = Y0;
+        int16_t i, j;
+        const int16_t vx[] = {X0, X1, X2};
+        const int16_t vy[] = {Y0, Y1, Y2};
 
+        /*找到三个点最小的X、Y坐标*/
+        if (X1 < minx) {
+            minx = X1;
+        }
+        if (X2 < minx) {
+            minx = X2;
+        }
+        if (Y1 < miny) {
+            miny = Y1;
+        }
+        if (Y2 < miny) {
+            miny = Y2;
+        }
+
+        /*找到三个点最大的X、Y坐标*/
+        if (X1 > maxx) {
+            maxx = X1;
+        }
+        if (X2 > maxx) {
+            maxx = X2;
+        }
+        if (Y1 > maxy) {
+            maxy = Y1;
+        }
+        if (Y2 > maxy) {
+            maxy = Y2;
+        }
+
+        /*最小最大坐标之间的矩形为可能需要填充的区域*/
+        /*遍历此区域中所有的点*/
+        /*遍历X坐标*/
+        for (i = minx; i <= maxx; i++) {
+            /*遍历Y坐标*/
+            for (j = miny; j <= maxy; j++) {
+                /*调用OLED_pnpoly，判断指定点是否在指定三角形之中*/
+                /*如果在，则画点，如果不在，则不做处理*/
+                if (OLED_pnpoly(dev, 3, vx, vy, i, j)) {
+                    OLED_DrawPoint(dev, i, j);
+                }
+            }
+        }
+    }
 }
 
 /**
  * @brief 画椭圆
+ * @param[in,out] dev OLED 设备
  * @param X 圆心X坐标
  * @param Y 圆心Y坐标
  * @param A 横向半轴
  * @param B 纵向半轴
  * @param IsFilled 是否填充
  */
-void OLED_DrawEllipse(OLED_Device *dev, int16_t X, int16_t Y, uint8_t A, uint8_t B, uint8_t IsFilled){
-
-        int16_t x, y, j;
+void OLED_DrawEllipse(OLED_Device *dev, int16_t X, int16_t Y, uint8_t A, uint8_t B,
+                      uint8_t IsFilled) {
+    int16_t x, y, j;
     int16_t a = A, b = B;
     float d1, d2;
-    
+
     x = 0;
     y = b;
-    d1 = b * b + a * a * (-b + 0.5);
-    
+    d1 = (float)(b * b) + (float)(a * a) * ((float)(-b) + 0.5f);
+
     if (IsFilled) {
         for (j = -y; j < y; j++) {
-            OLED_DrawPoint(dev,X, Y + j);
-            OLED_DrawPoint(dev,X, Y + j);
+            OLED_DrawPoint(dev, X, Y + j);
+            OLED_DrawPoint(dev, X, Y + j);
         }
     }
-    
-    OLED_DrawPoint(dev,X + x, Y + y);
-    OLED_DrawPoint(dev,X - x, Y - y);
-    OLED_DrawPoint(dev,X - x, Y + y);
-    OLED_DrawPoint(dev,X + x, Y - y);
-    
-    while (b * b * (x + 1) < a * a * (y - 0.5)) {
+
+    OLED_DrawPoint(dev, X + x, Y + y);
+    OLED_DrawPoint(dev, X - x, Y - y);
+    OLED_DrawPoint(dev, X - x, Y + y);
+    OLED_DrawPoint(dev, X + x, Y - y);
+
+    while ((float)(b * b) * (float)(x + 1) < (float)(a * a) * ((float)y - 0.5f)) {
         if (d1 <= 0) {
-            d1 += b * b * (2 * x + 3);
+            d1 += (float)(b * b * (2 * x + 3));
         } else {
-            d1 += b * b * (2 * x + 3) + a * a * (-2 * y + 2);
+            d1 += (float)(b * b * (2 * x + 3) + a * a * (-2 * y + 2));
             y--;
         }
         x++;
-        
+
         if (IsFilled) {
             for (j = -y; j < y; j++) {
-                OLED_DrawPoint(dev,X + x, Y + j);
-                OLED_DrawPoint(dev,X - x, Y + j);
+                OLED_DrawPoint(dev, X + x, Y + j);
+                OLED_DrawPoint(dev, X - x, Y + j);
             }
         }
-        
-        OLED_DrawPoint(dev,X + x, Y + y);
-        OLED_DrawPoint(dev,X - x, Y - y);
-        OLED_DrawPoint(dev,X - x, Y + y);
-        OLED_DrawPoint(dev,X + x, Y - y);
-    }
-    
-    d2 = b * b * (x + 0.5) * (x + 0.5) + a * a * (y - 1) * (y - 1) - a * a * b * b;
-    
-    while (y > 0) {
-        if (d2 <= 0) {
-            d2 += b * b * (2 * x + 2) + a * a * (-2 * y + 3);
-            x++;
-        } else {
-            d2 += a * a * (-2 * y + 3);
-        }
-        y--;
-        
-        if (IsFilled) {
-            for (j = -y; j < y; j++) {
-                OLED_DrawPoint(dev,X + x, Y + j);
-                OLED_DrawPoint(dev,X - x, Y + j);
-            }
-        }
-        
-        OLED_DrawPoint(dev,X + x, Y + y);
-        OLED_DrawPoint(dev,X - x, Y - y);
-        OLED_DrawPoint(dev,X - x, Y + y);
-        OLED_DrawPoint(dev,X + x, Y - y);
+
+        OLED_DrawPoint(dev, X + x, Y + y);
+        OLED_DrawPoint(dev, X - x, Y - y);
+        OLED_DrawPoint(dev, X - x, Y + y);
+        OLED_DrawPoint(dev, X + x, Y - y);
     }
 
+    d2 = (float)(b * b) * ((float)x + 0.5f) * ((float)x + 0.5f) +
+         (float)(a * a) * (float)((y - 1) * (y - 1)) - (float)(a * a * b * b);
+
+    while (y > 0) {
+        if (d2 <= 0) {
+            d2 += (float)(b * b * (2 * x + 2) + a * a * (-2 * y + 3));
+            x++;
+        } else {
+            d2 += (float)(a * a * (-2 * y + 3));
+        }
+        y--;
+
+        if (IsFilled) {
+            for (j = -y; j < y; j++) {
+                OLED_DrawPoint(dev, X + x, Y + j);
+                OLED_DrawPoint(dev, X - x, Y + j);
+            }
+        }
+
+        OLED_DrawPoint(dev, X + x, Y + y);
+        OLED_DrawPoint(dev, X - x, Y - y);
+        OLED_DrawPoint(dev, X - x, Y + y);
+        OLED_DrawPoint(dev, X + x, Y - y);
+    }
 }
 
 /**
@@ -786,34 +847,34 @@ void OLED_DrawEllipse(OLED_Device *dev, int16_t X, int16_t Y, uint8_t A, uint8_t
  */
 void OLED_DrawCircle(OLED_Device *dev, int16_t X, int16_t Y, uint8_t Radius, uint8_t IsFilled) {
     int16_t x, y, d, j;
-    
+
     d = 1 - Radius;
     x = 0;
     y = Radius;
-    
+
     /*画每个八分之一圆弧的起始点*/
     OLED_DrawPoint(dev, X + x, Y + y);
     OLED_DrawPoint(dev, X - x, Y - y);
     OLED_DrawPoint(dev, X + y, Y + x);
     OLED_DrawPoint(dev, X - y, Y - x);
-    
-    if (IsFilled) {  // 指定圆填充
+
+    if (IsFilled) { // 指定圆填充
         /*遍历起始点Y坐标*/
         for (j = -y; j < y; j++) {
             /*在指定区域画点，填充部分圆*/
             OLED_DrawPoint(dev, X, Y + j);
         }
     }
-    
-    while (x < y) {  // 遍历X轴的每个点
+
+    while (x < y) { // 遍历X轴的每个点
         x++;
-        if (d < 0) {  // 下一个点在当前点东方
-            d += 2 * x + 1;
-        } else {  // 下一个点在当前点东南方
+        if (d < 0) { // 下一个点在当前点东方
+            d = (int16_t)(d + 2 * x + 1);
+        } else { // 下一个点在当前点东南方
             y--;
-            d += 2 * (x - y) + 1;
+            d = (int16_t)(d + 2 * (x - y) + 1);
         }
-        
+
         /*画每个八分之一圆弧的点*/
         OLED_DrawPoint(dev, X + x, Y + y);
         OLED_DrawPoint(dev, X + y, Y + x);
@@ -823,15 +884,15 @@ void OLED_DrawCircle(OLED_Device *dev, int16_t X, int16_t Y, uint8_t Radius, uin
         OLED_DrawPoint(dev, X + y, Y - x);
         OLED_DrawPoint(dev, X - x, Y + y);
         OLED_DrawPoint(dev, X - y, Y + x);
-        
-        if (IsFilled) {  // 指定圆填充
+
+        if (IsFilled) { // 指定圆填充
             /*遍历中间部分*/
             for (j = -y; j < y; j++) {
                 /*在指定区域画点，填充部分圆*/
                 OLED_DrawPoint(dev, X + x, Y + j);
                 OLED_DrawPoint(dev, X - x, Y + j);
             }
-            
+
             /*遍历两侧部分*/
             for (j = -x; j < x; j++) {
                 /*在指定区域画点，填充部分圆*/

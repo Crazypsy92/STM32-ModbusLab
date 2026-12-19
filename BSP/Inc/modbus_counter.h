@@ -13,8 +13,8 @@
  * Seed 0x0000FF00 puts the first low-word carry 256 ticks (~5.12 ms) after
  * reset and then every 65536 ticks (~1.31 s), which is frequent enough for a
  * 2,000..10,000-read pressure run to observe real carries. */
-#define MB_COUNTER_IRQ_HZ       50000u
-#define MB_COUNTER_SEED_CARRY   0x0000FF00u
+#define MB_COUNTER_IRQ_HZ     50000u
+#define MB_COUNTER_SEED_CARRY 0x0000FF00u
 
 extern volatile uint32_t g_mb_counter;
 extern volatile uint32_t g_mb_counter_updates;

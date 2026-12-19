@@ -121,13 +121,13 @@ enum {
     P_COUNT
 };
 
-#define P6_BOOT_MS          3000u
-#define P6_TIMEOUT_MS        150u
-#define P6_DIRECT_WAIT_MS    800u
-#define P6_ROLLBACK_LIMIT  12000u
-#define P6_IWDG_LIMIT      10000u
+#define P6_BOOT_MS        3000u
+#define P6_TIMEOUT_MS     150u
+#define P6_DIRECT_WAIT_MS 800u
+#define P6_ROLLBACK_LIMIT 12000u
+#define P6_IWDG_LIMIT     10000u
 #define P6_STEADY_MS      180000u
-#define P6_TRIAL_MS         7000u
+#define P6_TRIAL_MS       7000u
 
 static uint32_t phase_start;
 static uint32_t steady_start_ms;
@@ -139,59 +139,48 @@ static uint32_t steady_start_uart;
 /* ------------------------------------------------------------------------- */
 /* Transport                                                                  */
 /* ------------------------------------------------------------------------- */
-static int uart_send(void *ctx, const uint8_t *adu, size_t len)
-{
+static int uart_send(void *ctx, const uint8_t *adu, size_t len) {
     (void)ctx;
     MbPort_FlushRx();
     return MbPort_SendAsync(adu, len) ? 0 : -1;
 }
 
-static int uart_tx_busy(void *ctx)
-{
+static int uart_tx_busy(void *ctx) {
     (void)ctx;
     return MbPort_TxBusy();
 }
 
-static size_t uart_recv(void *ctx, uint8_t *buf, size_t cap)
-{
+static size_t uart_recv(void *ctx, uint8_t *buf, size_t cap) {
     (void)ctx;
     if (cap < MB_RTU_MAX_ADU)
         return 0u;
     return MbPort_Receive(buf);
 }
 
-static uint32_t uart_now(void *ctx)
-{
+static uint32_t uart_now(void *ctx) {
     (void)ctx;
     return GetTick_ms();
 }
 
-static uint32_t uart_now_us(void *ctx)
-{
+static uint32_t uart_now_us(void *ctx) {
     (void)ctx;
     return MbPort_NowUs();
 }
 
-static const MbTransport transport = {
-    uart_send, uart_tx_busy, uart_recv, uart_now, uart_now_us
-};
+static const MbTransport transport = {uart_send, uart_tx_busy, uart_recv, uart_now, uart_now_us};
 
 /* ------------------------------------------------------------------------- */
 /* Helpers                                                                    */
 /* ------------------------------------------------------------------------- */
-static uint16_t be16(const uint8_t *p)
-{
+static uint16_t be16(const uint8_t *p) {
     return (uint16_t)(((uint16_t)p[0] << 8) | p[1]);
 }
 
-static uint32_t be32(const uint8_t *p)
-{
-    return ((uint32_t)p[0] << 24) | ((uint32_t)p[1] << 16) |
-           ((uint32_t)p[2] << 8) | p[3];
+static uint32_t be32(const uint8_t *p) {
+    return ((uint32_t)p[0] << 24) | ((uint32_t)p[1] << 16) | ((uint32_t)p[2] << 8) | p[3];
 }
 
-static void delay_feed(uint32_t ms)
-{
+static void delay_feed(uint32_t ms) {
     uint32_t start = GetTick_ms();
     while ((uint32_t)(GetTick_ms() - start) < ms) {
         MbWdg_Feed();
@@ -199,8 +188,7 @@ static void delay_feed(uint32_t ms)
     }
 }
 
-static int wait_done(uint32_t limit_ms)
-{
+static int wait_done(uint32_t limit_ms) {
     uint32_t start = GetTick_ms();
     while (MbMaster_Busy(&master)) {
         (void)MbMaster_Poll(&master, &transport, NULL);
@@ -211,16 +199,13 @@ static int wait_done(uint32_t limit_ms)
     return MbMaster_Result(&master);
 }
 
-static int direct_write(uint8_t unit, uint16_t addr, uint16_t value)
-{
+static int direct_write(uint8_t unit, uint16_t addr, uint16_t value) {
     if (!MbMaster_WriteRegister(&master, unit, addr, value))
         return MB_MRES_PARAM;
     return wait_done(P6_DIRECT_WAIT_MS);
 }
 
-static int direct_read(uint8_t unit, uint16_t addr, uint16_t qty,
-                       uint16_t *out)
-{
+static int direct_read(uint8_t unit, uint16_t addr, uint16_t qty, uint16_t *out) {
     if (!MbMaster_Read(&master, unit, MB_FC_READ_HOLDING, addr, qty))
         return MB_MRES_PARAM;
     int r = wait_done(P6_DIRECT_WAIT_MS);
@@ -233,8 +218,7 @@ static int direct_read(uint8_t unit, uint16_t addr, uint16_t qty,
     return r;
 }
 
-static int set_master_baud(uint32_t baud)
-{
+static int set_master_baud(uint32_t baud) {
     if (MbPort_GetBaud() == baud)
         return 1;
     for (unsigned i = 0u; i < 100u; ++i) {
@@ -246,8 +230,7 @@ static int set_master_baud(uint32_t baud)
     return 0;
 }
 
-static int fc08_counter(uint16_t sub, uint16_t *value)
-{
+static int fc08_counter(uint16_t sub, uint16_t *value) {
     if (!MbMaster_Diagnostics(&master, 1u, sub, NULL, 0u))
         return 0;
     if (wait_done(P6_DIRECT_WAIT_MS) != MB_MRES_OK)
@@ -261,29 +244,24 @@ static int fc08_counter(uint16_t sub, uint16_t *value)
     return 1;
 }
 
-static int fc08_echo(void)
-{
+static int fc08_echo(void) {
     static const uint8_t echo[4] = {0x12u, 0x34u, 0x56u, 0x78u};
-    if (!MbMaster_Diagnostics(&master, 1u, MB_DIAG_RETURN_QUERY, echo,
-                              sizeof(echo)))
+    if (!MbMaster_Diagnostics(&master, 1u, MB_DIAG_RETURN_QUERY, echo, sizeof(echo)))
         return 0;
     if (wait_done(P6_DIRECT_WAIT_MS) != MB_MRES_OK)
         return 0;
     if (MbMaster_PduLen(&master) != 6u)
         return 0;
     const uint8_t *d = MbMaster_Pdu(&master);
-    return be16(d) == MB_DIAG_RETURN_QUERY &&
-           memcmp(d + 2u, echo, sizeof(echo)) == 0;
+    return be16(d) == MB_DIAG_RETURN_QUERY && memcmp(d + 2u, echo, sizeof(echo)) == 0;
 }
 
-static int fc08_snapshot(uint32_t out[7])
-{
+static int fc08_snapshot(uint32_t out[7]) {
     if (!MbMaster_Diagnostics(&master, 1u, MB_DIAG_LAB_SNAPSHOT, NULL, 0u))
         return 0;
     if (wait_done(P6_DIRECT_WAIT_MS) != MB_MRES_OK)
         return 0;
-    if (MbMaster_PduLen(&master) !=
-        (uint16_t)(2u + 4u * MB_DIAG_LAB_WORDS))
+    if (MbMaster_PduLen(&master) != (uint16_t)(2u + 4u * MB_DIAG_LAB_WORDS))
         return 0;
     const uint8_t *d = MbMaster_Pdu(&master);
     if (be16(d) != MB_DIAG_LAB_SNAPSHOT)
@@ -293,8 +271,7 @@ static int fc08_snapshot(uint32_t out[7])
     return 1;
 }
 
-static void read_cfg_status(uint8_t unit)
-{
+static void read_cfg_status(uint8_t unit) {
     uint16_t regs[8];
     if (direct_read(unit, MB_HR_CFG_BAUD, 8u, regs) != MB_MRES_OK)
         return;
@@ -306,8 +283,7 @@ static void read_cfg_status(uint8_t unit)
     g_mb6_rst_cause = regs[7];
 }
 
-static void run_fc08_phase(void)
-{
+static void run_fc08_phase(void) {
     g_mb6_fc08_echo_ok = fc08_echo() ? 1u : 0u;
 
     uint32_t snap0[7];
@@ -333,7 +309,7 @@ static void run_fc08_phase(void)
             (void)wait_done(P6_DIRECT_WAIT_MS);
             g_mb6_fc08_inj_crc++;
         }
-        delay_feed(15u);   /* let the slave close/consume the frame */
+        delay_feed(15u); /* let the slave close/consume the frame */
     }
     for (unsigned i = 0u; i < 3u; ++i) {
         if (direct_write(0u, MB_HR_PERIOD, 42u) == MB_MRES_OK)
@@ -362,15 +338,13 @@ static void run_fc08_phase(void)
     /* snap0 -> snap1 includes the injections plus the snap1 request itself. */
     uint32_t mismatch = 0u;
     if (g_mb6_fc08_delta_frames !=
-        g_mb6_fc08_inj_crc + g_mb6_fc08_inj_bcast +
-            g_mb6_fc08_inj_exception + 1u)
+        g_mb6_fc08_inj_crc + g_mb6_fc08_inj_bcast + g_mb6_fc08_inj_exception + 1u)
         mismatch++;
     if (g_mb6_fc08_delta_crc != g_mb6_fc08_inj_crc)
         mismatch++;
     if (g_mb6_fc08_delta_exception != g_mb6_fc08_inj_exception)
         mismatch++;
-    if (g_mb6_fc08_delta_requests !=
-        g_mb6_fc08_inj_bcast + g_mb6_fc08_inj_exception + 1u)
+    if (g_mb6_fc08_delta_requests != g_mb6_fc08_inj_bcast + g_mb6_fc08_inj_exception + 1u)
         mismatch++;
     if (g_mb6_fc08_delta_noresp != g_mb6_fc08_inj_bcast)
         mismatch++;
@@ -391,12 +365,9 @@ static void run_fc08_phase(void)
     g_mb6_fc08_std_exception = v_ex;
     g_mb6_fc08_std_requests = v_req;
     g_mb6_fc08_std_noresp = v_noresp;
-    if (ok &&
-        (uint32_t)v_frames == (snap1[0] & 0xFFFFu) + 1u &&
-        (uint32_t)v_crc == (snap1[1] & 0xFFFFu) &&
-        (uint32_t)v_ex == (snap1[2] & 0xFFFFu) &&
-        (uint32_t)v_req == (snap1[3] & 0xFFFFu) + 4u &&
-        (uint32_t)v_noresp == (snap1[4] & 0xFFFFu))
+    if (ok && (uint32_t)v_frames == (snap1[0] & 0xFFFFu) + 1u &&
+        (uint32_t)v_crc == (snap1[1] & 0xFFFFu) && (uint32_t)v_ex == (snap1[2] & 0xFFFFu) &&
+        (uint32_t)v_req == (snap1[3] & 0xFFFFu) + 4u && (uint32_t)v_noresp == (snap1[4] & 0xFFFFu))
         g_mb6_fc08_std_ok = 1u;
     else
         mismatch++;
@@ -404,8 +375,7 @@ static void run_fc08_phase(void)
     g_mb6_fc08_mismatch = mismatch;
 }
 
-static void run_e3_rollback(void)
-{
+static void run_e3_rollback(void) {
     if (direct_write(1u, MB_HR_CFG_BAUD, MB_HR_BAUD_CODE(9600u)) == MB_MRES_OK)
         g_mb6_e3_req_ok = 1u;
 
@@ -424,15 +394,13 @@ static void run_e3_rollback(void)
     }
     g_mb6_e3_rollback_timeouts = timeouts;
     read_cfg_status(1u);
-    if (g_mb6_e3_rollback_ok && g_mb6_cfg_baud == 115200u &&
-        g_mb6_cfg_rollbacks >= 1u)
+    if (g_mb6_e3_rollback_ok && g_mb6_cfg_baud == 115200u && g_mb6_cfg_rollbacks >= 1u)
         ;
     else
         g_mb6_e3_rollback_ok = 0u;
 }
 
-static void run_e3_confirm(void)
-{
+static void run_e3_confirm(void) {
     g_mb6_e3_confirm_ok = 0u;
     g_mb6_e3_confirm_polls = 0u;
     if (direct_write(1u, MB_HR_CFG_BAUD, MB_HR_BAUD_CODE(9600u)) != MB_MRES_OK)
@@ -440,8 +408,7 @@ static void run_e3_confirm(void)
     delay_feed(250u);
     if (!set_master_baud(9600u))
         return;
-    if (direct_write(1u, MB_HR_CFG_COMMIT, MB_HR_CFG_COMMIT_MAGIC) !=
-        MB_MRES_OK)
+    if (direct_write(1u, MB_HR_CFG_COMMIT, MB_HR_CFG_COMMIT_MAGIC) != MB_MRES_OK)
         return;
     delay_feed(300u);
     for (unsigned i = 0u; i < 10u; ++i) {
@@ -455,8 +422,7 @@ static void run_e3_confirm(void)
         g_mb6_e3_confirm_ok = 1u;
 }
 
-static void run_iwdg(void)
-{
+static void run_iwdg(void) {
     g_mb6_iwdg_ok = 0u;
     g_mb6_iwdg_reset_ms = 0xFFFFFFFFu;
     g_mb6_iwdg_timeouts = 0u;
@@ -475,23 +441,20 @@ static void run_iwdg(void)
     }
     read_cfg_status(1u);
     g_mb6_iwdg_rst_cause = g_mb6_rst_cause;
-    if (g_mb6_iwdg_ok && (g_mb6_rst_cause & MB_RST_IWDG) != 0u &&
-        g_mb6_cfg_baud == 9600u)
+    if (g_mb6_iwdg_ok && (g_mb6_rst_cause & MB_RST_IWDG) != 0u && g_mb6_cfg_baud == 9600u)
         ;
     else
         g_mb6_iwdg_ok = 0u;
 }
 
-static void run_e3_restore(void)
-{
+static void run_e3_restore(void) {
     g_mb6_e3_restore_ok = 0u;
     if (direct_write(1u, MB_HR_CFG_BAUD, MB_HR_BAUD_CODE(115200u)) != MB_MRES_OK)
         return;
     delay_feed(250u);
     if (!set_master_baud(115200u))
         return;
-    if (direct_write(1u, MB_HR_CFG_COMMIT, MB_HR_CFG_COMMIT_MAGIC) !=
-        MB_MRES_OK)
+    if (direct_write(1u, MB_HR_CFG_COMMIT, MB_HR_CFG_COMMIT_MAGIC) != MB_MRES_OK)
         return;
     delay_feed(300u);
     unsigned ok = 0u;
@@ -505,15 +468,12 @@ static void run_e3_restore(void)
         g_mb6_e3_restore_ok = 1u;
 }
 
-static void run_factory_from(uint8_t from_unit)
-{
+static void run_factory_from(uint8_t from_unit) {
     g_mb6_e3_factory_ok = 0u;
-    if (direct_write(from_unit, MB_HR_CFG_FACTORY, MB_HR_CFG_FACTORY_MAGIC) !=
-        MB_MRES_OK)
+    if (direct_write(from_unit, MB_HR_CFG_FACTORY, MB_HR_CFG_FACTORY_MAGIC) != MB_MRES_OK)
         return;
     delay_feed(300u);
-    if (direct_write(1u, MB_HR_CFG_COMMIT, MB_HR_CFG_COMMIT_MAGIC) !=
-        MB_MRES_OK)
+    if (direct_write(1u, MB_HR_CFG_COMMIT, MB_HR_CFG_COMMIT_MAGIC) != MB_MRES_OK)
         return;
     delay_feed(300u);
     read_cfg_status(1u);
@@ -525,8 +485,7 @@ static void run_factory_from(uint8_t from_unit)
 /* MB-E4a: unit 1 -> 2 without confirm must roll back to unit 1.
  * While the trial window is open, a second change request addressed to the
  * new unit id must be answered with exception 06, not an FC06 echo. */
-static void run_unit_rollback(void)
-{
+static void run_unit_rollback(void) {
     g_mb6_unit_rollback_ok = 0u;
     g_mb6_unit_rollback_ms = 0xFFFFFFFFu;
     g_mb6_unit_rollback_timeouts = 0u;
@@ -535,14 +494,12 @@ static void run_unit_rollback(void)
 
     if (direct_write(1u, MB_HR_CFG_UNIT, 2u) != MB_MRES_OK)
         return;
-    delay_feed(300u);              /* reply TX done, new unit applied */
+    delay_feed(300u); /* reply TX done, new unit applied */
 
     int r = direct_write(2u, MB_HR_CFG_UNIT, 3u);
-    g_mb6_busy_ex_code = (r == MB_MRES_EXCEPTION)
-                             ? (uint32_t)MbMaster_ExceptionCode(&master)
-                             : (0x100u | (uint32_t)r);
-    if (r == MB_MRES_EXCEPTION &&
-        MbMaster_ExceptionCode(&master) == MB_EX_SLAVE_BUSY)
+    g_mb6_busy_ex_code = (r == MB_MRES_EXCEPTION) ? (uint32_t)MbMaster_ExceptionCode(&master)
+                                                  : (0x100u | (uint32_t)r);
+    if (r == MB_MRES_EXCEPTION && MbMaster_ExceptionCode(&master) == MB_EX_SLAVE_BUSY)
         g_mb6_busy_ex_ok = 1u;
 
     uint32_t start = GetTick_ms();
@@ -558,8 +515,7 @@ static void run_unit_rollback(void)
     }
     g_mb6_unit_rollback_timeouts = timeouts;
     read_cfg_status(1u);
-    if (g_mb6_unit_rollback_ok && g_mb6_cfg_unit == 1u &&
-        g_mb6_cfg_rollbacks >= 1u)
+    if (g_mb6_unit_rollback_ok && g_mb6_cfg_unit == 1u && g_mb6_cfg_rollbacks >= 1u)
         ;
     else
         g_mb6_unit_rollback_ok = 0u;
@@ -567,15 +523,13 @@ static void run_unit_rollback(void)
 
 /* MB-E4b: unit 1 -> 2, confirm at unit 2, then the new id must survive a
  * real IWDG reset and keep answering as unit 2. */
-static void run_unit_confirm(void)
-{
+static void run_unit_confirm(void) {
     g_mb6_unit_confirm_ok = 0u;
     g_mb6_unit_confirm_polls = 0u;
     if (direct_write(1u, MB_HR_CFG_UNIT, 2u) != MB_MRES_OK)
         return;
     delay_feed(300u);
-    if (direct_write(2u, MB_HR_CFG_COMMIT, MB_HR_CFG_COMMIT_MAGIC) !=
-        MB_MRES_OK)
+    if (direct_write(2u, MB_HR_CFG_COMMIT, MB_HR_CFG_COMMIT_MAGIC) != MB_MRES_OK)
         return;
     delay_feed(300u);
     for (unsigned i = 0u; i < 10u; ++i) {
@@ -584,14 +538,12 @@ static void run_unit_confirm(void)
         delay_feed(30u);
     }
     read_cfg_status(2u);
-    if (g_mb6_unit_confirm_polls >= 8u &&
-        g_mb6_cfg_state == MB_CFG_STATE_COMMITTED &&
+    if (g_mb6_unit_confirm_polls >= 8u && g_mb6_cfg_state == MB_CFG_STATE_COMMITTED &&
         g_mb6_cfg_unit == 2u)
         g_mb6_unit_confirm_ok = 1u;
 }
 
-static void run_unit_iwdg(void)
-{
+static void run_unit_iwdg(void) {
     g_mb6_unit_reset_ok = 0u;
     g_mb6_unit_reset_ms = 0xFFFFFFFFu;
     g_mb6_unit_reset_timeouts = 0u;
@@ -613,8 +565,7 @@ static void run_unit_iwdg(void)
     read_cfg_status(2u);
     g_mb6_unit_after_reset = g_mb6_cfg_unit;
     g_mb6_unit_rst_cause = g_mb6_rst_cause;
-    if (g_mb6_unit_reset_ok && (g_mb6_rst_cause & MB_RST_IWDG) != 0u &&
-        g_mb6_cfg_unit == 2u)
+    if (g_mb6_unit_reset_ok && (g_mb6_rst_cause & MB_RST_IWDG) != 0u && g_mb6_cfg_unit == 2u)
         ;
     else
         g_mb6_unit_reset_ok = 0u;
@@ -622,8 +573,7 @@ static void run_unit_iwdg(void)
 
 /* MB-E4c: 19200 8E1 is the exact 1.5/3.5-character boundary. Commit at
  * 19200, run 1200 mixed read/write transactions, then restore 115200. */
-static void run_19200(void)
-{
+static void run_19200(void) {
     g_mb6_p19200_req_ok = 0u;
     g_mb6_p19200_commit_ok = 0u;
     g_mb6_p19200_frames = 0u;
@@ -646,8 +596,7 @@ static void run_19200(void)
     delay_feed(300u);
     if (!set_master_baud(19200u))
         return;
-    if (direct_write(1u, MB_HR_CFG_COMMIT, MB_HR_CFG_COMMIT_MAGIC) !=
-        MB_MRES_OK)
+    if (direct_write(1u, MB_HR_CFG_COMMIT, MB_HR_CFG_COMMIT_MAGIC) != MB_MRES_OK)
         return;
     g_mb6_p19200_commit_ok = 1u;
     delay_feed(300u);
@@ -670,8 +619,7 @@ static void run_19200(void)
         if ((i & 1u) == 0u)
             r = direct_read(1u, MB_HR_ENABLE, 1u, NULL);
         else
-            r = direct_write(1u, MB_HR_SCRATCH_HI,
-                             (uint16_t)(0x5A00u + (i & 0xFFu)));
+            r = direct_write(1u, MB_HR_SCRATCH_HI, (uint16_t)(0x5A00u + (i & 0xFFu)));
         if (r == MB_MRES_OK)
             g_mb6_p19200_frames++;
         else
@@ -684,19 +632,17 @@ static void run_19200(void)
     g_mb6_p19200_t15_violations = g_mb_stats.t15_violations - t15v0;
     g_mb6_p19200_active = 0u;
 
-    if (g_mb6_p19200_frames >= 1000u && g_mb6_p19200_fail == 0u &&
-        g_mb6_p19200_timeouts == 0u && g_mb6_p19200_crc == 0u &&
-        g_mb6_p19200_uart_errors == 0u && g_mb6_p19200_t15_violations == 0u)
+    if (g_mb6_p19200_frames >= 1000u && g_mb6_p19200_fail == 0u && g_mb6_p19200_timeouts == 0u &&
+        g_mb6_p19200_crc == 0u && g_mb6_p19200_uart_errors == 0u &&
+        g_mb6_p19200_t15_violations == 0u)
         g_mb6_p19200_ok = 1u;
 
-    if (direct_write(1u, MB_HR_CFG_BAUD, MB_HR_BAUD_CODE(115200u)) !=
-        MB_MRES_OK)
+    if (direct_write(1u, MB_HR_CFG_BAUD, MB_HR_BAUD_CODE(115200u)) != MB_MRES_OK)
         return;
     delay_feed(300u);
     if (!set_master_baud(115200u))
         return;
-    if (direct_write(1u, MB_HR_CFG_COMMIT, MB_HR_CFG_COMMIT_MAGIC) !=
-        MB_MRES_OK)
+    if (direct_write(1u, MB_HR_CFG_COMMIT, MB_HR_CFG_COMMIT_MAGIC) != MB_MRES_OK)
         return;
     delay_feed(300u);
     unsigned ok = 0u;
@@ -706,13 +652,11 @@ static void run_19200(void)
         delay_feed(30u);
     }
     read_cfg_status(1u);
-    if (g_mb6_p19200_ok && ok >= 8u && g_mb6_cfg_baud == 115200u &&
-        g_mb6_cfg_unit == 1u)
+    if (g_mb6_p19200_ok && ok >= 8u && g_mb6_cfg_baud == 115200u && g_mb6_cfg_unit == 1u)
         g_mb6_p19200_restore_ok = 1u;
 }
 
-static void steady_begin(uint32_t now)
-{
+static void steady_begin(uint32_t now) {
     MbRtt_Reset(&g_mb_rtt);
     g_mb_stats.rtt_samples = 0u;
     g_mb_stats.rtt_min_us = 0u;
@@ -733,8 +677,7 @@ static void steady_begin(uint32_t now)
     steady_start_uart = g_mb_stats.uart_errors;
 }
 
-static void steady_finish(uint32_t now)
-{
+static void steady_finish(uint32_t now) {
     uint32_t elapsed = now - steady_start_ms;
     uint32_t frames = g_mb_stats.sched_polls_ok - steady_start_polls;
     g_mb6_steady_ms = elapsed;
@@ -755,8 +698,7 @@ static void steady_finish(uint32_t now)
 /* ------------------------------------------------------------------------- */
 /* Public entry points                                                        */
 /* ------------------------------------------------------------------------- */
-void Mb6_Init(void)
-{
+void Mb6_Init(void) {
     MbStats_Reset();
     MbMaster_Init(&master);
     MbMaster_SetTimeout(&master, P6_TIMEOUT_MS);
@@ -767,8 +709,7 @@ void Mb6_Init(void)
     MbSched_SetFrameGap(&sched, 5u);
     MbSched_SetBackoffEnabled(&sched, 1);
     (void)MbSched_AddNode(&sched, 1u, GetTick_ms());
-    (void)MbSched_AddPoll(&sched, 1u, MB_FC_READ_HOLDING, 0u, 2u,
-                          GetTick_ms());
+    (void)MbSched_AddPoll(&sched, 1u, MB_FC_READ_HOLDING, 0u, 2u, GetTick_ms());
 
     g_mb6_phase = P_BOOT;
     g_mb6_done = 0u;
@@ -847,116 +788,113 @@ void Mb6_Init(void)
     OLED_Update(&g_oled);
 }
 
-void Mb6_Poll(void)
-{
+void Mb6_Poll(void) {
     uint32_t now = GetTick_ms();
     if (g_mb6_done)
         return;
     MbWdg_Feed();
 
     switch (g_mb6_phase) {
-    case P_BOOT:
-        (void)MbSched_Poll(&sched, now);
-        if ((uint32_t)(now - phase_start) >= P6_BOOT_MS) {
-            /* Stop scheduling new polls, then let the in-flight one finish. */
-            MbSched_SetEnabled(&sched, 0);
-            uint32_t guard = GetTick_ms();
-            while (MbSched_Busy(&sched) &&
-                   (uint32_t)(GetTick_ms() - guard) < 1000u) {
-                (void)MbSched_Poll(&sched, GetTick_ms());
-                MbWdg_Feed();
+        case P_BOOT:
+            (void)MbSched_Poll(&sched, now);
+            if ((uint32_t)(now - phase_start) >= P6_BOOT_MS) {
+                /* Stop scheduling new polls, then let the in-flight one finish. */
+                MbSched_SetEnabled(&sched, 0);
+                uint32_t guard = GetTick_ms();
+                while (MbSched_Busy(&sched) && (uint32_t)(GetTick_ms() - guard) < 1000u) {
+                    (void)MbSched_Poll(&sched, GetTick_ms());
+                    MbWdg_Feed();
+                }
+                g_mb6_phase = P_FC08;
+                phase_start = GetTick_ms();
             }
-            g_mb6_phase = P_FC08;
+            break;
+        case P_FC08:
+            run_fc08_phase();
+            g_mb6_phase = P_INJECT;
             phase_start = GetTick_ms();
-        }
-        break;
-    case P_FC08:
-        run_fc08_phase();
-        g_mb6_phase = P_INJECT;
-        phase_start = GetTick_ms();
-        break;
-    case P_INJECT:
-        /* run_fc08_phase already injected; this phase exists so the SWD
-         * snapshot catches a stable state without changing counters. */
-        g_mb6_phase = P_E3_ROLLBACK;
-        phase_start = GetTick_ms();
-        break;
-    case P_E3_ROLLBACK:
-        run_e3_rollback();
-        g_mb6_phase = P_E3_CONFIRM;
-        phase_start = GetTick_ms();
-        break;
-    case P_E3_CONFIRM:
-        run_e3_confirm();
-        g_mb6_phase = P_IWDG;
-        phase_start = GetTick_ms();
-        break;
-    case P_IWDG:
-        run_iwdg();
-        g_mb6_phase = P_E3_RESTORE;
-        phase_start = GetTick_ms();
-        break;
-    case P_E3_RESTORE:
-        run_e3_restore();
-        g_mb6_phase = P_UNIT_ROLLBACK;
-        phase_start = GetTick_ms();
-        break;
-    case P_UNIT_ROLLBACK:
-        run_unit_rollback();
-        g_mb6_phase = P_UNIT_CONFIRM;
-        phase_start = GetTick_ms();
-        break;
-    case P_UNIT_CONFIRM:
-        run_unit_confirm();
-        g_mb6_phase = P_UNIT_IWDG;
-        phase_start = GetTick_ms();
-        break;
-    case P_UNIT_IWDG:
-        run_unit_iwdg();
-        g_mb6_phase = P_FACTORY;
-        phase_start = GetTick_ms();
-        break;
-    case P_FACTORY:
-        run_factory_from(2u);
-        g_mb6_unit_factory_ok = g_mb6_e3_factory_ok;
-        g_mb6_phase = P_19200;
-        phase_start = GetTick_ms();
-        break;
-    case P_19200:
-        run_19200();
-        g_mb6_phase = P_STEADY;
-        phase_start = GetTick_ms();
-        steady_begin(GetTick_ms());
-        break;
-    case P_STEADY:
-        (void)MbSched_Poll(&sched, now);
-        if ((uint32_t)(now - steady_start_ms) >= P6_STEADY_MS) {
-            MbSched_SetEnabled(&sched, 0);
-            uint32_t guard = GetTick_ms();
-            while (MbSched_Busy(&sched) &&
-                   (uint32_t)(GetTick_ms() - guard) < 1000u) {
-                (void)MbSched_Poll(&sched, GetTick_ms());
-                MbWdg_Feed();
-            }
-            steady_finish(GetTick_ms());
-            g_mb6_phase = P_FINAL;
+            break;
+        case P_INJECT:
+            /* run_fc08_phase already injected; this phase exists so the SWD
+             * snapshot catches a stable state without changing counters. */
+            g_mb6_phase = P_E3_ROLLBACK;
             phase_start = GetTick_ms();
-        }
-        break;
-    case P_FINAL:
-        if ((uint32_t)(now - phase_start) >= 500u) {
-            uint32_t snap[7];
-            if (fc08_snapshot(snap)) {
-                for (unsigned i = 0u; i < 7u; ++i)
-                    g_mb6_final_snapshot[i] = snap[i];
+            break;
+        case P_E3_ROLLBACK:
+            run_e3_rollback();
+            g_mb6_phase = P_E3_CONFIRM;
+            phase_start = GetTick_ms();
+            break;
+        case P_E3_CONFIRM:
+            run_e3_confirm();
+            g_mb6_phase = P_IWDG;
+            phase_start = GetTick_ms();
+            break;
+        case P_IWDG:
+            run_iwdg();
+            g_mb6_phase = P_E3_RESTORE;
+            phase_start = GetTick_ms();
+            break;
+        case P_E3_RESTORE:
+            run_e3_restore();
+            g_mb6_phase = P_UNIT_ROLLBACK;
+            phase_start = GetTick_ms();
+            break;
+        case P_UNIT_ROLLBACK:
+            run_unit_rollback();
+            g_mb6_phase = P_UNIT_CONFIRM;
+            phase_start = GetTick_ms();
+            break;
+        case P_UNIT_CONFIRM:
+            run_unit_confirm();
+            g_mb6_phase = P_UNIT_IWDG;
+            phase_start = GetTick_ms();
+            break;
+        case P_UNIT_IWDG:
+            run_unit_iwdg();
+            g_mb6_phase = P_FACTORY;
+            phase_start = GetTick_ms();
+            break;
+        case P_FACTORY:
+            run_factory_from(2u);
+            g_mb6_unit_factory_ok = g_mb6_e3_factory_ok;
+            g_mb6_phase = P_19200;
+            phase_start = GetTick_ms();
+            break;
+        case P_19200:
+            run_19200();
+            g_mb6_phase = P_STEADY;
+            phase_start = GetTick_ms();
+            steady_begin(GetTick_ms());
+            break;
+        case P_STEADY:
+            (void)MbSched_Poll(&sched, now);
+            if ((uint32_t)(now - steady_start_ms) >= P6_STEADY_MS) {
+                MbSched_SetEnabled(&sched, 0);
+                uint32_t guard = GetTick_ms();
+                while (MbSched_Busy(&sched) && (uint32_t)(GetTick_ms() - guard) < 1000u) {
+                    (void)MbSched_Poll(&sched, GetTick_ms());
+                    MbWdg_Feed();
+                }
+                steady_finish(GetTick_ms());
+                g_mb6_phase = P_FINAL;
+                phase_start = GetTick_ms();
             }
-            g_mb6_done = 1u;
-            g_mb6_phase = P_DONE;
-        }
-        break;
-    case P_DONE:
-    default:
-        break;
+            break;
+        case P_FINAL:
+            if ((uint32_t)(now - phase_start) >= 500u) {
+                uint32_t snap[7];
+                if (fc08_snapshot(snap)) {
+                    for (unsigned i = 0u; i < 7u; ++i)
+                        g_mb6_final_snapshot[i] = snap[i];
+                }
+                g_mb6_done = 1u;
+                g_mb6_phase = P_DONE;
+            }
+            break;
+        case P_DONE:
+        default:
+            break;
     }
 }
 

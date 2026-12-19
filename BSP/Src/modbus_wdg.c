@@ -10,8 +10,7 @@ MbResetInfo g_mb_reset;
 
 static uint32_t s_nominal_ms;
 
-void MbWdg_LatchResetCause(void)
-{
+void MbWdg_LatchResetCause(void) {
     uint32_t csr = RCC->CSR;
     uint32_t flags = 0u;
 
@@ -47,8 +46,7 @@ void MbWdg_LatchResetCause(void)
     RCC->CSR |= RCC_CSR_RMVF;
 }
 
-void MbWdg_PublishResetStats(void)
-{
+void MbWdg_PublishResetStats(void) {
     g_mb_stats.rst_csr = g_mb_reset.csr;
     g_mb_stats.rst_iwdg = (g_mb_reset.flags & MB_RST_IWDG) ? 1u : 0u;
     g_mb_stats.rst_por = (g_mb_reset.flags & MB_RST_POR) ? 1u : 0u;
@@ -58,19 +56,16 @@ void MbWdg_PublishResetStats(void)
     g_mb_stats.wdg_nominal_ms = s_nominal_ms;
 }
 
-void MbWdg_FreezeOnHalt(void)
-{
+void MbWdg_FreezeOnHalt(void) {
     /* DBGMCU->CR bit 8: IWDG stopped when the core is halted by the debugger. */
     DBGMCU->CR |= DBGMCU_CR_DBG_IWDG_STOP;
 }
 
-void MbWdg_Feed(void)
-{
+void MbWdg_Feed(void) {
     IWDG->KR = WDG_KEY_FEED;
 }
 
-uint32_t MbWdg_Start(uint32_t nominal_ms)
-{
+uint32_t MbWdg_Start(uint32_t nominal_ms) {
     static const uint16_t prescaler[7] = {4u, 8u, 16u, 32u, 64u, 128u, 256u};
     static const uint8_t pr_code[7] = {0u, 1u, 2u, 3u, 4u, 5u, 6u};
     const uint32_t lsi = 40000u;
@@ -92,8 +87,7 @@ uint32_t MbWdg_Start(uint32_t nominal_ms)
         if (reload > 4096u)
             continue;
         uint32_t actual = (reload * prescaler[i] * 1000u) / lsi;
-        uint32_t err = (actual > nominal_ms) ? actual - nominal_ms
-                                             : nominal_ms - actual;
+        uint32_t err = (actual > nominal_ms) ? actual - nominal_ms : nominal_ms - actual;
         if (err < best_err) {
             best_err = err;
             best_pr = pr_code[i];
@@ -111,7 +105,7 @@ uint32_t MbWdg_Start(uint32_t nominal_ms)
     IWDG->KR = WDG_KEY_START;
     IWDG->KR = WDG_KEY_UNLOCK;
     IWDG->PR = best_pr;
-    IWDG->RLR = best_reload - 1u;   /* timeout = (RLR+1) * presc / LSI */
+    IWDG->RLR = best_reload - 1u; /* timeout = (RLR+1) * presc / LSI */
     while ((IWDG->SR & (IWDG_SR_PVU | IWDG_SR_RVU)) != 0u)
         ;
     IWDG->KR = WDG_KEY_FEED;
