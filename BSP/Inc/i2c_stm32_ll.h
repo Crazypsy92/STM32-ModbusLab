@@ -31,7 +31,6 @@ typedef struct {
     uint32_t sda_pin;       /**< SDA 引脚 */
     uint16_t sw_delay_us; /**< 软件后端默认半周期（us），按 clock_hz 会自动重算 */
     i2c_stm32_backend_t backend; /**< 软件 / 硬件后端（1 字节枚举） */
-    uint8_t reserved[1];         /**< 显式填充：保持 4 字节对齐 */
 } i2c_stm32_ll_hw_t;
 
 /**
@@ -45,7 +44,6 @@ typedef struct {
     int32_t last_error;          /**< 最近一次错误码 */
     uint16_t sw_half_us;         /**< 软件后端当前半周期 */
     uint8_t configured;          /**< 是否已完成一次 configure */
-    uint8_t reserved[1];         /**< 显式填充：保持 4 字节对齐 */
 } i2c_stm32_ll_t;
 
 /**

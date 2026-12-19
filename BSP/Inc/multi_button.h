@@ -51,17 +51,6 @@ typedef enum {
 // Button structure
 /** @brief _Button. */
 struct _Button {
-    /** @brief hal_button_level.
-     * @param[in] hal_button_level 参数。
-     * @return 执行结果。
-     */
-    uint8_t (*hal_button_level)(uint8_t button_id); // HAL function to read GPIO
-    /** @brief Operation.
-     */
-    BtnCallback cb[BTN_EVENT_COUNT]; // callback function array
-    /** @brief Operation.
-     */
-    Button *next; // next button in linked list
     /** @brief Operation.
      */
     uint16_t ticks; // tick counter
@@ -96,9 +85,17 @@ struct _Button {
     /** @brief Operation.
      */
     uint8_t button_id; // button identifier
+    /** @brief hal_button_level.
+     * @param[in] hal_button_level 参数。
+     * @return 执行结果。
+     */
+    uint8_t (*hal_button_level)(uint8_t button_id); // HAL function to read GPIO
     /** @brief Operation.
      */
-    uint8_t reserved[3]; // explicit padding
+    BtnCallback cb[BTN_EVENT_COUNT]; // callback function array
+    /** @brief Operation.
+     */
+    Button *next; // next button in linked list
 };
 
 #ifdef __cplusplus

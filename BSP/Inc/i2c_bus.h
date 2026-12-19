@@ -62,7 +62,6 @@ typedef enum {
 typedef struct {
     uint32_t clock_hz;             /**< 目标 SCL 频率（Hz），实现方可向下取整 */
     i2c_bus_addr_mode_t addr_mode; /**< 从机地址位宽 */
-    uint8_t reserved[3]; /**< 显式填充：addr_mode 为 1 字节，保留 4 字节对齐 */
 } i2c_bus_config_t;
 
 /* ==================== 单次事务消息 ==================== */
@@ -158,7 +157,6 @@ struct i2c_bus {
 
     /* 异步事务状态（pending != 0 时总线保持被占用直到事务真正结束） */
     volatile uint8_t pending;  /**< 1=有异步事务在飞行中 */
-    uint8_t reserved[1];       /**< 显式填充：保持 4 字节对齐 */
     i2c_bus_msg_t pending_msg; /**< 事务消息副本，覆盖整个异步生命周期 */
 };
 

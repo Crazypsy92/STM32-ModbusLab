@@ -615,9 +615,6 @@ typedef struct {
     /** @brief Operation.
      */
     uint8_t cfg_busy; /* change pending / trial: repeat request -> 06 */
-    /** @brief Operation.
-     */
-    uint16_t reserved; /* explicit padding: keeps the historical SWD layout */
 } MbDevice;
 
 /* Pending command codes produced by Mb_Process and consumed by the MCU
@@ -789,9 +786,6 @@ typedef struct {
     /** @brief Operation.
      */
     uint8_t rsp[MB_RTU_MAX_ADU];
-    /** @brief Operation.
-     */
-    uint8_t reserved[3]; /* explicit padding to 4-byte alignment */
 } MbMaster;
 
 /** @brief m.

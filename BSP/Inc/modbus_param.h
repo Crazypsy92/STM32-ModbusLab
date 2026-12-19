@@ -40,6 +40,25 @@ typedef enum {
 typedef struct {
     /** @brief Operation.
      */
+    uint8_t state;
+    /** @brief Operation.
+     */
+    uint8_t active_unit;
+    /** @brief Operation.
+     */
+    uint8_t previous_unit;
+    /** @brief Operation.
+     */
+    uint8_t target_unit;
+    /** @brief Operation.
+     */
+    uint8_t persist_pending;
+    /** @brief Operation.
+     */
+    uint8_t factory_pending;
+
+    /** @brief Operation.
+     */
     uint32_t active_baud;
     /** @brief Operation.
      */
@@ -89,28 +108,6 @@ typedef struct {
     /** @brief Operation.
      */
     void *ctx;
-
-    /** @brief Operation.
-     */
-    uint8_t state;
-    /** @brief Operation.
-     */
-    uint8_t active_unit;
-    /** @brief Operation.
-     */
-    uint8_t previous_unit;
-    /** @brief Operation.
-     */
-    uint8_t target_unit;
-    /** @brief Operation.
-     */
-    uint8_t persist_pending;
-    /** @brief Operation.
-     */
-    uint8_t factory_pending;
-    /** @brief Operation.
-     */
-    uint8_t reserved[2]; /* explicit padding to 4-byte alignment */
 } MbParam;
 
 /**

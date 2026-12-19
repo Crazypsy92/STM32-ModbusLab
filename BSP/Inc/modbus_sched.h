@@ -96,7 +96,10 @@ typedef struct {
 typedef struct {
     /** @brief Operation.
      */
-    uint32_t next_due_ms;
+    uint8_t unit;
+    /** @brief Operation.
+     */
+    uint8_t fc; /* FC01..FC04 only */
     /** @brief Operation.
      */
     uint16_t addr;
@@ -105,20 +108,17 @@ typedef struct {
     uint16_t qty;
     /** @brief Operation.
      */
-    uint8_t unit;
-    /** @brief Operation.
-     */
-    uint8_t fc; /* FC01..FC04 only */
-    /** @brief Operation.
-     */
-    uint8_t reserved[2];
+    uint32_t next_due_ms;
 } MbSchedPoll;
 
 /** @brief MbSchedWrite. */
 typedef struct {
     /** @brief Operation.
      */
-    uint32_t enqueue_ms;
+    uint8_t unit;
+    /** @brief Operation.
+     */
+    uint8_t fc; /* FC05, FC06 or FC16 */
     /** @brief Operation.
      */
     uint16_t addr;
@@ -130,13 +130,7 @@ typedef struct {
     uint16_t values[MB_SCHED_MAX_WRITE_REGS];
     /** @brief Operation.
      */
-    uint8_t unit;
-    /** @brief Operation.
-     */
-    uint8_t fc; /* FC05, FC06 or FC16 */
-    /** @brief Operation.
-     */
-    uint8_t reserved[2];
+    uint32_t enqueue_ms;
 } MbSchedWrite;
 
 /** @brief MbSched. */

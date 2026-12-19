@@ -85,14 +85,6 @@ typedef struct {
 
 /** @brief MbRouterReply. */
 typedef struct {
-    /** @brief immediately.
-     * @param[in] immediately 参数。
-     * @return 执行结果。
-     */
-    uint16_t delay_ms; /* requested reply delay (0 = send immediately) */
-    /** @brief Operation.
-     */
-    uint16_t len;
     /** @brief broadcast.
      * @param[in] broadcast 参数。
      * @return 执行结果。
@@ -110,9 +102,14 @@ typedef struct {
     /** @brief Operation.
      */
     uint8_t node; /* 0..3, or MB_RTR_NODE_NONE */
+    /** @brief immediately.
+     * @param[in] immediately 参数。
+     * @return 执行结果。
+     */
+    uint16_t delay_ms; /* requested reply delay (0 = send immediately) */
     /** @brief Operation.
      */
-    uint8_t reserved[1];
+    uint16_t len;
 } MbRouterReply;
 
 /** @brief MbRouter. */

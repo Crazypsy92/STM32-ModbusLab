@@ -65,7 +65,6 @@ typedef struct {
     uint16_t write_cycle_ms;    /**< 内部写周期等待（毫秒） */
     uint8_t addr_bytes;         /**< 字地址字节数：1 或 2 */
     AT24CXX_Result last_result; /**< 最近一次操作结果 */
-    uint8_t reserved[2];        /**< 显式填充：保持 4 字节对齐 */
 } AT24CXX_Device;
 
 /**

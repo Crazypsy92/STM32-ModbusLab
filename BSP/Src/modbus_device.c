@@ -184,6 +184,49 @@ static void refresh(uint32_t now) {
 }
 
 #if BSP_MODBUS_SLAVE_UI
+typedef struct {
+    char *buf;
+    uint32_t cap;
+    uint32_t len;
+} LineBuf;
+
+static void line_reset(LineBuf *line, char *buf, uint32_t cap) {
+    line->buf = buf;
+    line->cap = cap;
+    line->len = 0u;
+    if (cap != 0u)
+        buf[0] = '\0';
+}
+
+static void line_putc(LineBuf *line, char ch) {
+    if (line->len + 1u < line->cap) {
+        line->buf[line->len++] = ch;
+        line->buf[line->len] = '\0';
+    }
+}
+
+static void line_puts(LineBuf *line, const char *text) {
+    while (*text != '\0')
+        line_putc(line, *text++);
+}
+
+static void line_put_u32(LineBuf *line, uint32_t value) {
+    char digits[10];
+    uint32_t count = 0u;
+    do {
+        digits[count++] = (char)('0' + value % 10u);
+        value /= 10u;
+    } while (value != 0u);
+    while (count != 0u)
+        line_putc(line, digits[--count]);
+}
+
+static void line_put_hex2(LineBuf *line, uint32_t value) {
+    static const char hex[] = "0123456789ABCDEF";
+    line_putc(line, hex[(value >> 4) & 0x0Fu]);
+    line_putc(line, hex[value & 0x0Fu]);
+}
+
 static void show_line(uint8_t y, const char *text) {
     memset(g_oled.DisplayBuf[y / 8], 0, sizeof(g_oled.DisplayBuf[0]));
     memset(g_oled.DisplayBuf[y / 8 + 1], 0, sizeof(g_oled.DisplayBuf[0]));
@@ -196,24 +239,41 @@ static void ui_refresh(uint32_t now) {
         return;
     ui_at = now;
     char line[24];
+    LineBuf out;
 #if BSP_MB_MULTI_SLAVE
-    snprintf(line, sizeof(line), "SLAVE 1-4 %lu", (unsigned long)MbPort_GetBaud());
+    line_reset(&out, line, sizeof(line));
+    line_puts(&out, "SLAVE 1-4 ");
+    line_put_u32(&out, MbPort_GetBaud());
 #else
-    snprintf(line, sizeof(line), "SLAVE %02X %lu", (unsigned)dev_ptr->unit_id,
-             (unsigned long)MbPort_GetBaud());
+    line_reset(&out, line, sizeof(line));
+    line_puts(&out, "SLAVE ");
+    line_put_hex2(&out, dev_ptr->unit_id);
+    line_putc(&out, ' ');
+    line_put_u32(&out, MbPort_GetBaud());
 #endif
     show_line(0, line);
-    snprintf(line, sizeof(line), "REQ %lu", (unsigned long)g_mb_stats.requests);
+    line_reset(&out, line, sizeof(line));
+    line_puts(&out, "REQ ");
+    line_put_u32(&out, g_mb_stats.requests);
     show_line(16, line);
-    snprintf(line, sizeof(line), "RSP %lu ERR %lu", (unsigned long)g_mb_stats.responses,
-             (unsigned long)g_mb_stats.errors);
+    line_reset(&out, line, sizeof(line));
+    line_puts(&out, "RSP ");
+    line_put_u32(&out, g_mb_stats.responses);
+    line_puts(&out, " ERR ");
+    line_put_u32(&out, g_mb_stats.errors);
     show_line(32, line);
 #if BSP_MB_MULTI_SLAVE
-    snprintf(line, sizeof(line), "CMD %lu SLT3 %lu", (unsigned long)router.cmd_count,
-             (unsigned long)router.silent_count[2]);
+    line_reset(&out, line, sizeof(line));
+    line_puts(&out, "CMD ");
+    line_put_u32(&out, router.cmd_count);
+    line_puts(&out, " SLT3 ");
+    line_put_u32(&out, router.silent_count[2]);
 #else
-    snprintf(line, sizeof(line), "CRC %lu UE %lu", (unsigned long)g_mb_stats.crc_errors,
-             (unsigned long)g_mb_stats.uart_errors);
+    line_reset(&out, line, sizeof(line));
+    line_puts(&out, "CRC ");
+    line_put_u32(&out, g_mb_stats.crc_errors);
+    line_puts(&out, " UE ");
+    line_put_u32(&out, g_mb_stats.uart_errors);
 #endif
     show_line(48, line);
 }
