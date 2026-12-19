@@ -184,6 +184,22 @@ def timing_rows(data):
     return rows
 
 
+def add_macro(add, name, value):
+    """Emit one #define together with the Doxygen brief the shipped header carries."""
+    add(f"/** @brief {name}. */")
+    add(f"#define {name} {value}")
+
+
+def add_static_assert(add, expr, message):
+    """Emit one _Static_assert, wrapped exactly like clang-format (ColumnLimit 100)."""
+    line = f'_Static_assert({expr}, "{message}");'
+    if len(line) <= 100:
+        add(line)
+        return
+    add(f"_Static_assert({expr},")
+    add(f'{" " * len("_Static_assert(")}"{message}");')
+
+
 def render_header(data):
     lines = []
     add = lines.append
@@ -197,29 +213,29 @@ def render_header(data):
     add("#ifndef MODBUS_REGMAP_GEN_H")
     add("#define MODBUS_REGMAP_GEN_H")
     add("")
-    add(f'#define MB_RMAP_VERSION "{data["version"]}"')
-    add(f'#define MB_RMAP_DEFAULT_UNIT {data["default_unit"]}u')
-    add(f'#define MB_RMAP_DEFAULT_BAUD {data["default_baud"]}u')
-    add(f'#define MB_RMAP_FW_VERSION 0x{data["fw_version"]:04X}u')
+    add_macro(add, "MB_RMAP_VERSION", f'"{data["version"]}"')
+    add_macro(add, "MB_RMAP_DEFAULT_UNIT", f'{data["default_unit"]}u')
+    add_macro(add, "MB_RMAP_DEFAULT_BAUD", f'{data["default_baud"]}u')
+    add_macro(add, "MB_RMAP_FW_VERSION", f'0x{data["fw_version"]:04X}u')
     add("")
-    add(f'#define MB_RMAP_COIL_COUNT {data["coils"]["count"]}u')
-    add(f'#define MB_RMAP_DI_COUNT {data["discrete_inputs"]["count"]}u')
-    add(f'#define MB_RMAP_INPUT_COUNT {data["input_registers"]["count"]}u')
-    add(f'#define MB_RMAP_HOLDING_COUNT {data["holding_registers"]["count"]}u')
+    add_macro(add, "MB_RMAP_COIL_COUNT", f'{data["coils"]["count"]}u')
+    add_macro(add, "MB_RMAP_DI_COUNT", f'{data["discrete_inputs"]["count"]}u')
+    add_macro(add, "MB_RMAP_INPUT_COUNT", f'{data["input_registers"]["count"]}u')
+    add_macro(add, "MB_RMAP_HOLDING_COUNT", f'{data["holding_registers"]["count"]}u')
     add("")
     add("/* Holding-register addresses and range boundaries. */")
     for entry in data["holding_registers"]["entries"]:
         if entry.get("macro"):
-            add(f'#define {holding_macro(entry["macro"])} 0x{entry["addr"]:04X}u')
+            add_macro(add, holding_macro(entry["macro"]), f'0x{entry["addr"]:04X}u')
     for item in data["holding_registers"]["range_macros"]:
-        add(f'#define {holding_macro(item["macro"])} 0x{item["value"]:04X}u')
+        add_macro(add, holding_macro(item["macro"]), f'0x{item["value"]:04X}u')
     add("")
     for kind, prefix in (("coils", "CO"), ("discrete_inputs", "DI"),
                          ("input_registers", "IR")):
         add(f"/* {kind.replace('_', ' ')}. */")
         for entry in data[kind]["entries"]:
-            add(f'#define MB_RMAP_{prefix}_{entry["name"]} '
-                f'0x{entry["addr"]:04X}u')
+            add_macro(add, f'MB_RMAP_{prefix}_{entry["name"]}',
+                      f'0x{entry["addr"]:04X}u')
         add("")
 
     add("#ifdef MB_REGMAP_CHECK")
@@ -229,26 +245,26 @@ def render_header(data):
     for entry in data["holding_registers"]["entries"]:
         if entry.get("macro"):
             macro = entry["macro"]
-            add(f'_Static_assert({holding_macro(macro)} == {macro}, '
-                f'"regmap mismatch: {macro}");')
+            add_static_assert(add, f"{holding_macro(macro)} == {macro}",
+                              f"regmap mismatch: {macro}")
     for item in data["holding_registers"]["range_macros"]:
         macro = item["macro"]
-        add(f'_Static_assert({holding_macro(macro)} == {macro}, '
-            f'"regmap mismatch: {macro}");')
-    add('_Static_assert(MB_RMAP_FW_VERSION == MB_HR_FW_VERSION, '
-        '"regmap mismatch: MB_HR_FW_VERSION");')
-    add('_Static_assert(MB_RMAP_DEFAULT_UNIT == MB_HR_CFG_UNIT_DEFAULT, '
-        '"regmap mismatch: MB_HR_CFG_UNIT_DEFAULT");')
-    add('_Static_assert(MB_RMAP_DEFAULT_BAUD == MB_HR_CFG_BAUD_DEFAULT, '
-        '"regmap mismatch: MB_HR_CFG_BAUD_DEFAULT");')
-    add('_Static_assert(MB_RMAP_COIL_COUNT == MB_COIL_COUNT, '
-        '"regmap mismatch: MB_COIL_COUNT");')
-    add('_Static_assert(MB_RMAP_DI_COUNT == MB_DI_COUNT, '
-        '"regmap mismatch: MB_DI_COUNT");')
-    add('_Static_assert(MB_RMAP_INPUT_COUNT == MB_INPUT_COUNT, '
-        '"regmap mismatch: MB_INPUT_COUNT");')
-    add('_Static_assert(MB_RMAP_HOLDING_COUNT == MB_HOLDING_COUNT, '
-        '"regmap mismatch: MB_HOLDING_COUNT");')
+        add_static_assert(add, f"{holding_macro(macro)} == {macro}",
+                          f"regmap mismatch: {macro}")
+    add_static_assert(add, "MB_RMAP_FW_VERSION == MB_HR_FW_VERSION",
+                      "regmap mismatch: MB_HR_FW_VERSION")
+    add_static_assert(add, "MB_RMAP_DEFAULT_UNIT == MB_HR_CFG_UNIT_DEFAULT",
+                      "regmap mismatch: MB_HR_CFG_UNIT_DEFAULT")
+    add_static_assert(add, "MB_RMAP_DEFAULT_BAUD == MB_HR_CFG_BAUD_DEFAULT",
+                      "regmap mismatch: MB_HR_CFG_BAUD_DEFAULT")
+    add_static_assert(add, "MB_RMAP_COIL_COUNT == MB_COIL_COUNT",
+                      "regmap mismatch: MB_COIL_COUNT")
+    add_static_assert(add, "MB_RMAP_DI_COUNT == MB_DI_COUNT",
+                      "regmap mismatch: MB_DI_COUNT")
+    add_static_assert(add, "MB_RMAP_INPUT_COUNT == MB_INPUT_COUNT",
+                      "regmap mismatch: MB_INPUT_COUNT")
+    add_static_assert(add, "MB_RMAP_HOLDING_COUNT == MB_HOLDING_COUNT",
+                      "regmap mismatch: MB_HOLDING_COUNT")
     add("#endif /* MB_REGMAP_CHECK */")
     add("")
 

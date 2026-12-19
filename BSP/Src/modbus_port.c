@@ -295,6 +295,9 @@ int MbPort_Send(const uint8_t *frame, size_t len) {
         need_us = 30000u;
     uint32_t start = DWT->CYCCNT;
     while (tx_active) {
+        /* Unsigned wraparound delta is the intended elapsed-time compare and
+         * need_us * CYCLES_PER_US cannot overflow (need_us <= ~2.4e6, x72 < 2^32). */
+        // cppcheck-suppress unsignedLessThanZero
         if ((DWT->CYCCNT - start) > need_us * CYCLES_PER_US) {
             abort_tx();
             return 0;

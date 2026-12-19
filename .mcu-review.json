@@ -37,6 +37,6 @@
   "mcpu_flags": ["-mcpu=cortex-m3", "-mthumb"],
   "cppcheck": {
     "enable": "warning,style,performance,portability",
-    "suppressions": ["missingIncludeSystem", "unsignedLessThanZero"]
+    "suppressions": ["missingIncludeSystem"]
   }
 }
